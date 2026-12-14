@@ -1,18 +1,18 @@
-#ifndef PUBSUBMIX_COMMON_SRC_NECOMMON_HPP
-#define PUBSUBMIX_COMMON_SRC_NECOMMON_HPP
+#ifndef PUBSUBMIX_COMMON_SRC_PUBSUBDEFS_HPP
+#define PUBSUBMIX_COMMON_SRC_PUBSUBDEFS_HPP
 
 /************************************************************************
- * \file        common/src/NECommon.hpp
- * \ingroup     AREG SDK, Automated Real-time Event Grid Software Development Kit examples
+ * \file        common/src/PubSubDefs.hpp
+ * \ingroup     Areg SDK, Automated Real-time Event Grid Software Development Kit examples
  * \author      Artak Avetyan
- * \brief       Collection of AREG SDK examples.
+ * \brief       Collection of Areg SDK examples.
  *              This file is a common part to share between projects.
  ************************************************************************/
 /************************************************************************
  * Include files.
  ************************************************************************/
 
-#include "areg/base/GEGlobal.h"
+#include "areg/base/areg_global.h"
 
 #include "aregextend/console/Console.hpp"
 #include <string_view>
@@ -24,7 +24,7 @@
  *              - Local services should be unique in the process.
  *            
  **/
-namespace NECommon
+namespace pubsub
 {
     //!< The main service that is responsible to shutdown the complete system.
     constexpr char  ContollerPublisher[]        { "ContollerPublisher" };
@@ -55,25 +55,28 @@ namespace NECommon
     constexpr std::string_view  FormatDisconnect{ "Connected to Publisher service with status [ %s ]" };
 
     //!< The coordinate in console to output application title
-    constexpr Console::Coord    CoordTitle      { 0, 1 };
+    constexpr areg::ext::Console::Coord    CoordTitle      { 0, 1 };
     //!< The coordinate in console to output application subtitle (separator)
-    constexpr Console::Coord    CoordSubtitle   { 0, 2 };
+    constexpr areg::ext::Console::Coord    CoordSubtitle   { 0, 2 };
     //!< The coordinate in console to output user input prompt
-    constexpr Console::Coord    CoordUserInput  { 0, 3 };
+    constexpr areg::ext::Console::Coord    CoordUserInput  { 0, 3 };
     //!< The coordinate in console to output separator
-    constexpr Console::Coord    CoordSeparate   { 0, 4 };
+    constexpr areg::ext::Console::Coord    CoordSeparate   { 0, 4 };
 
     //!< The coordinate in console to display connection status
-    constexpr Console::Coord    CoordStatus    { 0, 5 };
+    constexpr areg::ext::Console::Coord    CoordStatus    { 0, 5 };
     //!< The coordinate in console to display integer update value
-    constexpr Console::Coord    CoordInteger   { 0, 6 };
+    constexpr areg::ext::Console::Coord    CoordInteger   { 0, 6 };
     //!< The coordinate in console to display string update value
-    constexpr Console::Coord    CoordString    { 0, 7 };
+    constexpr areg::ext::Console::Coord    CoordString    { 0, 7 };
     //!< The coordinate in console to display a separator
-    constexpr Console::Coord    CoordSeparator { 0, 8 };
+    constexpr areg::ext::Console::Coord    CoordSeparator { 0, 8 };
 
-    //!< The coordinate in console to display an information.
-    extern Console::Coord       CoordInfoMsg;
+    //!< Moves the information line to the next console row. Any thread can call it.
+    void next_info_row();
+
+    //!< Returns the coordinate in console to display an information.
+    areg::ext::Console::Coord info_coord();
 }
 
-#endif // PUBSUBMIX_COMMON_SRC_NECOMMON_HPP
+#endif // PUBSUBMIX_COMMON_SRC_PUBSUBDEFS_HPP

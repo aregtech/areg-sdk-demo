@@ -1,20 +1,24 @@
-# This toolchain builds 32-bit binaries with MSVC compiler for Windows on x86 processor
-# Run example:
-# cmake -B ./product/cache/msvc-win-x86 -DCMAKE_TOOLCHAIN_FILE=C:/path/to/areg-sdk-demo/toolchains/msvc-win-x86.cmake
-# cmake --build ./product/cache/msvc-win-x86 -j20 --config=Release
+# Toolchain: MSVC for Windows x86 (32-bit)
+# Requires: Visual Studio 2019 or later with the "Desktop development with C++" workload
+#
+# Usage from areg-sdk-demo root:
+#   cmake -B ./build -DCMAKE_TOOLCHAIN_FILE=./toolchains/msvc-win-x86.cmake
+#   cmake --build ./build -j20 --config Release
+#
+# CMake selects a Visual Studio generator automatically on Windows.
+# To be explicit about the VS version, add -G "Visual Studio 17 2022".
 
-set(CMAKE_SYSTEM_NAME Windows)
-set(CMAKE_SYSTEM_PROCESSOR x86)
+# Cross-compiling only from another system. On Windows the compiler selects the processor.
+if (NOT "${CMAKE_HOST_SYSTEM_NAME}" STREQUAL "Windows")
+    set(CMAKE_SYSTEM_NAME      Windows)
+    set(CMAKE_SYSTEM_PROCESSOR x86)
+endif()
 
-set(CMAKE_C_COMPILER cl)
+set(CMAKE_C_COMPILER   cl)
 set(CMAKE_CXX_COMPILER cl)
 
-set(CMAKE_FIND_ROOT_PATH "/")
-set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
 
-set(CMAKE_LIBRARY_ARCHITECTURE x86)
-
-set(CMAKE_GENERATOR_PLATFORM Win32  CACHE INTERNAL "Force 32-bit compilation")
+# Visual Studio generator: target 32-bit platform. With Ninja the developer prompt selects it.
+if ("${CMAKE_GENERATOR}" MATCHES "^Visual Studio")
+    set(CMAKE_GENERATOR_PLATFORM Win32 CACHE INTERNAL "Target platform: 32-bit")
+endif()

@@ -1,0 +1,151 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <ImportGroup Label="PropertySheets" />
+    <!-- ********************************************************************************************************************************** -->
+    <!-- User Property                                                                                                                      -->
+    <!-- ********************************************************************************************************************************** -->
+    <PropertyGroup>
+        <_PropertySheetDisplayName>user_settings</_PropertySheetDisplayName>
+    </PropertyGroup>
+
+    <!-- ********************************************************************************************************************************** -->
+    <!-- Each Solution should have 'msvc_setup.props' file to set at least the AregSdkRoot property                                         -->
+    <!-- ********************************************************************************************************************************** -->
+    <ImportGroup Label="PropertySheets" Condition="'$(AregSdkRoot)'==''">
+        <Import Project="$(SolutionDir)msvc_setup.props"/>
+    </ImportGroup>
+
+    <!-- ********************************************************************************************************************************** -->
+    <!-- User Macro names and values. Definition.                                                                                           -->
+    <!-- ********************************************************************************************************************************** -->
+    <PropertyGroup Label="UserMacros">
+
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Check property settings. If missed, set defaults.                                                                              -->
+        <!-- ****************************************************************************************************************************** -->
+
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Check AregSdkRoot settings. If missed, set SolutionDir.                                                                        -->
+        <!-- ****************************************************************************************************************************** -->
+        <AregSdkRoot Condition="'$(AregSdkRoot)'==''">$(SolutionDir)</AregSdkRoot>
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Check AregLogs settings. If missed, set 1 (enable compilation with logs)                                                       -->
+        <!-- ****************************************************************************************************************************** -->
+        <AregLogs Condition="'$(AregLogs)'==''">1</AregLogs>
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Check AregOutputRoot settings. If missed, by default, it is a 'product' subdirectory relative to 'SolutionDir'.                -->
+        <!-- ****************************************************************************************************************************** -->
+        <AregOutputRoot Condition="'$(AregOutputRoot)'==''">$(SolutionDir)product\</AregOutputRoot>
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Check and set AregOutputDir, AregOutputLib, AregOutputBin and AregOutputObj.                                                   -->
+        <!-- The default AregOutputDir is 'build\windows-<toolset>-<arch>-<bits>-<configuration>\' in lower case, where the toolset    -->
+        <!-- 'v143' is named 'vc143'. For example, 'build\windows-vc143-x86-64-debug\' or 'build\windows-clangcl-x86-32-release\'.        -->
+        <!-- ****************************************************************************************************************************** -->
+        <AregOutputCompiler>$(PlatformToolset)</AregOutputCompiler>
+        <AregOutputCompiler Condition="'$(PlatformToolset.StartsWith(`v`))'=='true'">vc$(PlatformToolset.Substring(1))</AregOutputCompiler>
+        <AregOutputArch>$(Platform)-64</AregOutputArch>
+        <AregOutputArch Condition="'$(Platform)'=='Win32'">x86-32</AregOutputArch>
+        <AregOutputArch Condition="'$(Platform)'=='x64'">x86-64</AregOutputArch>
+        <AregOutputArch Condition="'$(Platform)'=='ARM'">arm-32</AregOutputArch>
+        <AregOutputArch Condition="'$(Platform)'=='ARM64'">arm-64</AregOutputArch>
+        <AregOutputBuild>build\windows-$(AregOutputCompiler)-$(AregOutputArch)-$(Configuration)</AregOutputBuild>
+        <AregOutputBuild>$(AregOutputBuild.ToLower())</AregOutputBuild>
+        <AregOutputDir Condition="'$(AregOutputDir)'==''">$(AregOutputRoot)$(AregOutputBuild)\</AregOutputDir>
+        <AregOutputLib Condition="'$(AregOutputLib)'==''">$(AregOutputDir)lib\</AregOutputLib>
+        <AregOutputBin Condition="'$(AregOutputBin)'==''">$(AregOutputDir)bin\</AregOutputBin>
+        <AregOutputObj Condition="'$(AregOutputObj)'==''">$(AregOutputDir)obj\$(ProjectName)\</AregOutputObj>
+
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Add preprocessor defines here to set for all projects.                                                                         -->
+        <!-- ****************************************************************************************************************************** -->
+        <!-- AREG_LOGGING 	    : enable compilation with logging; remove if no logging required.                                           -->
+        <AregCommonDefines>AREG_LOGGING=$(AregLogs);$(AregCommonDefines)</AregCommonDefines>
+
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Advanced settings do not change or modify.                                                                                     -->
+        <!-- ****************************************************************************************************************************** -->
+
+        <!-- ****************************************************************************************************************************** -->
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Check and set other settings.                                                                                                  -->
+        <!-- ****************************************************************************************************************************** -->
+        <!-- ****************************************************************************************************************************** -->
+
+        <!-- Set the directory for generated source files.                                                                                  -->
+        <AregGenerateDir Condition="'$(AregGenerateDir)'==''">$(AregOutputDir)generate\</AregGenerateDir>
+        <!-- Set the directory to download thirdparty packages. If change, also change the location in nuget.config file.                   -->
+        <AregPackages Condition="'$(AregPackages)'==''">$(AregOutputRoot)packages\</AregPackages>
+        <!-- Set the Areg Framework path.                                                                                                   -->
+        <AregFramework Condition="'$(AregFramework)'==''">$(AregSdkRoot)framework\</AregFramework>
+        <!-- Set the path of Areg Framework resources                                                                                       -->
+        <AregFrameworkResources>$(AregFramework)areg\resources\</AregFrameworkResources>
+        <!-- Set the path of thirdparty software components. Set for all projects.                                                          -->
+        <AregThirdpartyDir>$(AregSdkRoot)thirdparty\</AregThirdpartyDir>
+        <!-- Set the path of Areg SDK Examples.                                                                                             -->
+        <AregExamplesDir>$(AregSdkRoot)examples\</AregExamplesDir>
+        <!-- Set the path of Areg SDK unit tests.                                                                                           -->
+        <AregTestsDir>$(AregSdkRoot)tests\</AregTestsDir>
+
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Common compiler and linker options. Set for all projects.                                                                      -->
+        <!-- ****************************************************************************************************************************** -->
+
+        <!-- Areg Framework specific includes. The value may change when integrate in other projects.                                       -->
+        <AregCommonIncludes>$(AregFramework);$(AregOutputDir);$(AregGenerateDir);$(AregFrameworkResources);$(AregThirdpartyDir)</AregCommonIncludes>
+        <!-- Areg Framework specific library search paths. The value may change when integrate in other projects.                           -->
+        <AregCommonLibs>$(AregOutputLib);$(AregOutputBin)</AregCommonLibs>
+
+        <!-- ****************************************************************************************************************************** -->
+        <!-- Settings of  output directories. Do not change. Instead, modify project specific paths and/or names.                           -->
+        <!-- ****************************************************************************************************************************** -->
+
+        <OutBinDir>$(AregOutputBin)</OutBinDir>
+        <OutLibDir>$(AregOutputLib)</OutLibDir>
+        <OutObjDir>$(AregOutputObj)</OutObjDir>
+
+        <!-- ****************************************************************************************************************************** -->
+        <!-- SQLite3 directory for embedded database. Do not change.                                                                        -->
+        <!-- ****************************************************************************************************************************** -->
+        <SQLiteDir>$(AregThirdpartyDir)sqlite3\</SQLiteDir>
+
+    </PropertyGroup>
+
+    <!-- ********************************************************************************************************************************** -->
+    <!-- User Macro defines. Do not make changes here!                                                                                      -->
+    <!-- ********************************************************************************************************************************** -->
+    <ItemGroup>
+        
+        <BuildMacro Include="AregFrameworkResources">
+            <Value>$(AregFrameworkResources)</Value>
+        </BuildMacro>
+        <BuildMacro Include="AregThirdpartyDir">
+            <Value>$(AregThirdpartyDir)</Value>
+        </BuildMacro>
+        <BuildMacro Include="AregExamplesDir">
+            <Value>$(AregExamplesDir)</Value>
+        </BuildMacro>
+        <BuildMacro Include="AregTestsDir">
+            <Value>$(AregTestsDir)</Value>
+        </BuildMacro>
+        <BuildMacro Include="AregCommonIncludes">
+            <Value>$(AregCommonIncludes)</Value>
+        </BuildMacro>
+        <BuildMacro Include="AregCommonLibs">
+            <Value>$(AregCommonLibs)</Value>
+        </BuildMacro>
+        <BuildMacro Include="OutBinDir">
+            <Value>$(OutBinDir)</Value>
+        </BuildMacro>
+        <BuildMacro Include="OutLibDir">
+            <Value>$(OutLibDir)</Value>
+        </BuildMacro>
+        <BuildMacro Include="OutObjDir">
+            <Value>$(OutObjDir)</Value>
+        </BuildMacro>
+
+        <BuildMacro Include="SQLiteDir">
+            <Value>$(SQLiteDir)</Value>
+        </BuildMacro>
+
+    </ItemGroup>
+</Project>

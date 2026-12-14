@@ -1,17 +1,17 @@
 /**
  * \file    src/provideripc.cpp
  * \brief   Minimal IPC example with request-response.
- *          It gets 'requestHelloService()' call from remote consumer running in other process.
- *          Then sends 'responseHelloService()' and quits application.
+ *          It gets 'hello_service()' call from remote consumer running in other process.
+ *          Then sends 'hello_service()' and quits application.
  *          This example requires `mtrouter`.
  **/
 
-#include "areg/base/GEGlobal.h"
+#include "areg/base/areg_global.h"
 #include "areg/appbase/Application.hpp"
 #include "areg/component/Component.hpp"
 #include "areg/component/ComponentLoader.hpp"
 #include "areg/component/ComponentThread.hpp"
-#include "demo/02_minimalipc/services/HelloServiceStub.hpp"
+#include "demo/02_minimalipc/services/HelloServiceProviderBase.hpp"
 
 // Use these options if compile for Windows with MSVC
 // It links with areg library (dynamic or static) and generated static library
@@ -23,58 +23,50 @@
 //////////////////////////////////////////////////////////////////////////
 // Service Provider: ServiceProvider declaration
 //////////////////////////////////////////////////////////////////////////
-class ServiceProvider   : public    Component
-                        , protected HelloServiceStub
+class ServiceProvider final : public    areg::Component
+                            , protected HelloServiceProviderBase
 {
 public:
-    ServiceProvider(const NERegistry::ComponentEntry& entry, ComponentThread& owner)
-        : Component(entry, owner)
-        , HelloServiceStub(static_cast<Component&>(*this))
+    ServiceProvider(const areg::ComponentEntry& entry, areg::ComponentThread& owner)
+        : areg::Component(entry, owner)
+        , HelloServiceProviderBase(static_cast<areg::Component&>(*this))
     {   }
 
 //////////////////////////////////////////////////////////////////////////
 // HelloService Interface Requests
 //////////////////////////////////////////////////////////////////////////
 protected:
-    virtual void requestHelloService(void) override
+    void request_hello_service() final
     {
         std::cout << "\'Hello Service!\'" << std::endl;
-        responseHelloService();
-        Application::signalAppQuit();
+        response_hello_service();
+        areg::Application::signal_quit();
     }
+
+private:
+    //!< The wrapper of this pointer.
+    inline ServiceProvider& self()
+    {   return (*this); }
 };
-
-//////////////////////////////////////////////////////////////////////////
-// Define the model to load and instantiate threads and objects
-//////////////////////////////////////////////////////////////////////////
-//!< The name of model
-constexpr char const _modelName[]{ "ServiceModel" };
-
-// Describe model, register the service and the client in 2 different threads "Thread1" and "Thread2"
-BEGIN_MODEL(_modelName)
-    // Thread 1, provides a service
-    BEGIN_REGISTER_THREAD( "Thread1" )
-        BEGIN_REGISTER_COMPONENT( "ServiceProvider", ServiceProvider )
-            REGISTER_IMPLEMENT_SERVICE( NEHelloService::ServiceName, NEHelloService::InterfaceVersion )
-        END_REGISTER_COMPONENT( "ServiceProvider" )
-    END_REGISTER_THREAD( "Thread1" )
-// end of model description
-END_MODEL(_modelName)
 
 //////////////////////////////////////////////////////////////////////////
 // main method
 //////////////////////////////////////////////////////////////////////////
-int main(void)
+int main()
 {
     // Initialize application, enable logging, servicing, routing, timer and watchdog, using default settings.
-    Application::initApplication();
+    areg::Application::setup();
+    // The service provider in "Thread1".
+    areg::Model model("ProviderModel");
+    model.add_thread("Thread1")
+         .add_component<ServiceProvider>("ServiceProvider")
+         .add_supported_service(HelloService::ServiceName, HelloService::InterfaceVersion);
+    areg::ComponentLoader::add_model_unique(model);
     // load model to initialize components
-    Application::loadModel(_modelName);
+    areg::Application::load_model("ProviderModel");
     // wait until Application quit signal is set.
-    Application::waitAppQuit(NECommon::WAIT_INFINITE);
-    // stop and unload components
-    Application::unloadModel(_modelName);
+    areg::Application::wait_quit(areg::WAIT_INFINITE);
     // release and cleanup resources of application.
-    Application::releaseApplication();
+    areg::Application::release();
     return 0;
 }

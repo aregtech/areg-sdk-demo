@@ -1,21 +1,26 @@
-# This toolchain builds 32-bit binaries with Clang compiler for Windows on x86 processor
-# Run example:
-# cmake -B ./product/cache/clang-win-x86 -DCMAKE_TOOLCHAIN_FILE=C:/path/to/areg-sdk-demo/toolchains/clang-win-x86.cmake
-# cmake --build ./product/cache/clang-win-x86 -j20 --config=Release
+# Toolchain: Clang-CL for Windows x86 (32-bit)
+# Requires: LLVM + Visual Studio Build Tools with the "Clang compiler for Windows" component
+#
+# Usage from areg-sdk-demo root (Visual Studio generator - default on Windows):
+#   cmake -B ./build -DCMAKE_TOOLCHAIN_FILE=./toolchains/clang-win-x86.cmake
+#   cmake --build ./build -j20 --config Release
+#
+# Usage with Ninja (run inside a Visual Studio Developer Command Prompt):
+#   cmake -B ./build -G Ninja -DCMAKE_TOOLCHAIN_FILE=./toolchains/clang-win-x86.cmake
+#   cmake --build ./build -j20
 
-set(CMAKE_SYSTEM_NAME Windows)
-set(CMAKE_SYSTEM_PROCESSOR x86)
+# Cross-compiling only from another system. On Windows the compiler selects the processor.
+if (NOT "${CMAKE_HOST_SYSTEM_NAME}" STREQUAL "Windows")
+    set(CMAKE_SYSTEM_NAME      Windows)
+    set(CMAKE_SYSTEM_PROCESSOR x86)
+endif()
 
-set(CMAKE_C_COMPILER clang-cl)
+set(CMAKE_C_COMPILER   clang-cl)
 set(CMAKE_CXX_COMPILER clang-cl)
 
-set(CMAKE_FIND_ROOT_PATH "/")
-set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
 
-set(CMAKE_LIBRARY_ARCHITECTURE x86)
-
-set(CMAKE_GENERATOR_PLATFORM Win32  CACHE INTERNAL "Force 32-bit compilation")
-set(CMAKE_GENERATOR_TOOLSET ClangCL CACHE INTERNAL "Force ClangCL tool-set")
+# Visual Studio generator: select 32-bit platform and ClangCL toolset. With Ninja the developer prompt selects it.
+if ("${CMAKE_GENERATOR}" MATCHES "^Visual Studio")
+    set(CMAKE_GENERATOR_PLATFORM Win32   CACHE INTERNAL "Target platform: 32-bit")
+    set(CMAKE_GENERATOR_TOOLSET  ClangCL CACHE INTERNAL "Visual Studio toolset: Clang-CL")
+endif()

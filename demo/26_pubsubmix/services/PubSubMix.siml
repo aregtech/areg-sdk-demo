@@ -2,13 +2,13 @@
 <ServiceInterface FormatVersion="1.1.0">
     <Overview ID="1" Name="PubSubMix" Version="1.1.0" Category="Public">
         <Description>This is an interface to test the PubSub features (data-driven communication) of the
-AREG framework, where each service provider is a Publisher and each service consumer is a Subscriber that dynamically
+Areg framework, where each service provider is a Publisher and each service consumer is a Subscriber that dynamically
 subscribes on data update and get notified. The agenda of this example to demonstrate mixture of Publishers and Subscribers
 and testing the correct behavior of notifications when Subscribers run in the same or different processes.
 </Description>
     </Overview>
     <DataTypeList>
-        <DataType ID="8" Name="eServiceState" Type="Enumeration" Values="default">
+        <DataType ID="8" Name="RunState" Type="Enumeration" Values="default">
             <Description>The state of the Publisher (service provider)</Description>
             <FieldList>
                 <EnumEntry ID="9" Name="Uninitialized">
@@ -58,21 +58,18 @@ which contains string as a value and name of a service, which updates the value.
         <Attribute ID="4" Name="IntegerAlways" DataType="sInteger" Notify="Always">
             <Description>This  integer should send update notification always when set.</Description>
         </Attribute>
-        <Attribute ID="12" Name="ServiceProviderState" DataType="eServiceState" Notify="OnChange">
+        <Attribute ID="12" Name="ServiceProviderState" DataType="RunState" Notify="OnChange">
             <Description>The state of service provider. The value is always valid, updated on change.</Description>
         </Attribute>
     </AttributeList>
     <ConstantList>
-        <Constant ID="14" Name="TimeoutOnChange" DataType="uint32">
-            <Value>150</Value>
+        <Constant ID="14" Name="TimeoutOnChange" DataType="uint32" Value="150">
             <Description>The timeout to make updates on change</Description>
         </Constant>
-        <Constant ID="15" Name="TimeoutAlways" DataType="uint32">
-            <Value>300</Value>
+        <Constant ID="15" Name="TimeoutAlways" DataType="uint32" Value="300">
             <Description>The timeout to update on always.</Description>
         </Constant>
-        <Constant ID="16" Name="CycleAlways" DataType="uint16">
-            <Value>3</Value>
+        <Constant ID="16" Name="CycleAlways" DataType="uint16" Value="3">
             <Description>The number of cycles to change the value when updating values.</Description>
         </Constant>
     </ConstantList>

@@ -8,8 +8,8 @@
   </ImportGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{57D67BC9-C172-47F0-A379-6DA93E845202}</ProjectGuid>
-    <ProjectName>28_stlsynch</ProjectName>
-    <RootNamespace>28_stlsynch</RootNamespace>
+    <ProjectName>28_stlsync</ProjectName>
+    <RootNamespace>28_stlsync</RootNamespace>
     <Keyword>Win32Proj</Keyword>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -45,7 +45,7 @@
     <Text Include="CMakeLists.txt" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="ReadMe.md" />
+    <None Include="README.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

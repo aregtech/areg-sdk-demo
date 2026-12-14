@@ -25,8 +25,8 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <PreBuildEvent>
-      <Command>$(ProjectDir)/../demo_generate.bat $(AregSdkRoot) $(AregGenerateDir)</Command>
-      <Message>Call to generate service interface source files for all example projects.</Message>
+      <Command>"$(SolutionDir)demo\demo_generate.bat" "$(AregGenerateDir)." "$(AregSdkRoot)."</Command>
+      <Message>Call to generate service interface source files for all demo projects.</Message>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(ConfigShortName)'=='Debug'">

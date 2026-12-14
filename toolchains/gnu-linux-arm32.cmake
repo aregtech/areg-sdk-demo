@@ -1,17 +1,27 @@
-# This toolchain builds 32-bit binaries with GNU g++/gcc compiler for Linux on 32-bit ARM processor
-# Run example:
-# cmake -B ./product/cache/gnu-linux-arm32 -DCMAKE_TOOLCHAIN_FILE=/path/to/areg-sdk-demo/toolchains/gnu-linux-arm32.cmake
-# cmake --build ./product/cache/gnu-linux-arm32 -j20
+# Toolchain: GCC cross-compiler for Linux ARM 32-bit (armhf)
+# Requires: arm-linux-gnueabihf-gcc/g++  (apt: gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf)
+#
+# Usage from areg-sdk-demo root:
+#   cmake -B ./build -DCMAKE_TOOLCHAIN_FILE=./toolchains/gnu-linux-arm32.cmake
+#   cmake --build ./build -j$(nproc)
+#
+# For a proper cross-build with target headers and libraries, also pass:
+#   -DCMAKE_SYSROOT=/path/to/arm-sysroot
 
-set(CMAKE_SYSTEM_NAME Linux)
-set(CMAKE_SYSTEM_PROCESSOR ARM)
+# Cross-compiling only when the build machine cannot run the binaries.
+if (NOT "${CMAKE_HOST_SYSTEM_NAME}" STREQUAL "Linux" OR NOT "${CMAKE_HOST_SYSTEM_PROCESSOR}" MATCHES "^(armv7.*|arm)$")
+    set(CMAKE_SYSTEM_NAME      Linux)
+    set(CMAKE_SYSTEM_PROCESSOR arm)
+endif()
 
-set(CMAKE_C_COMPILER arm-linux-gnueabihf-gcc)
-set(CMAKE_C_COMPILER_TARGET arm-linux-gnueabihf)
+# GCC cross-compilers encode the target triple in the binary name;
+# CMAKE_C*_COMPILER_TARGET is a Clang concept and is not used here.
+set(CMAKE_C_COMPILER   arm-linux-gnueabihf-gcc)
 set(CMAKE_CXX_COMPILER arm-linux-gnueabihf-g++)
-set(CMAKE_CXX_COMPILER_TARGET arm-linux-gnueabihf)
 
-set(CMAKE_FIND_ROOT_PATH "/usr")
+
+# Restrict search paths to the target sysroot (set CMAKE_SYSROOT to override /usr)
+set(CMAKE_FIND_ROOT_PATH              /usr)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)

@@ -1,17 +1,27 @@
-# This toolchain builds 64-bit binaries with GNU g++/gcc compiler for Linux on 64-bit ARM (AARCH64) processor.
-# Run example:
-# cmake -B ./product/cache/gnu-linux-arm64 -DCMAKE_TOOLCHAIN_FILE=/path/to/areg-sdk-demo/toolchains/gnu-linux-arm64.cmake
-# cmake --build ./product/cache/gnu-linux-arm64 -j20
+# Toolchain: GCC cross-compiler for Linux ARM 64-bit (AArch64)
+# Requires: aarch64-linux-gnu-gcc/g++  (apt: gcc-aarch64-linux-gnu g++-aarch64-linux-gnu)
+#
+# Usage from areg-sdk-demo root:
+#   cmake -B ./build -DCMAKE_TOOLCHAIN_FILE=./toolchains/gnu-linux-arm64.cmake
+#   cmake --build ./build -j$(nproc)
+#
+# For a proper cross-build with target headers and libraries, also pass:
+#   -DCMAKE_SYSROOT=/path/to/aarch64-sysroot
 
-set(CMAKE_SYSTEM_NAME Linux)
-set(CMAKE_SYSTEM_PROCESSOR AARCH64)
+# Cross-compiling only when the build machine cannot run the binaries.
+if (NOT "${CMAKE_HOST_SYSTEM_NAME}" STREQUAL "Linux" OR NOT "${CMAKE_HOST_SYSTEM_PROCESSOR}" MATCHES "^(aarch64|arm64|ARM64)$")
+    set(CMAKE_SYSTEM_NAME      Linux)
+    set(CMAKE_SYSTEM_PROCESSOR aarch64)
+endif()
 
-set(CMAKE_C_COMPILER aarch64-linux-gnu-gcc)
-set(CMAKE_C_COMPILER_TARGET aarch64-linux-gnu)
+# GCC cross-compilers encode the target triple in the binary name;
+# CMAKE_C*_COMPILER_TARGET is a Clang concept and is not used here.
+set(CMAKE_C_COMPILER   aarch64-linux-gnu-gcc)
 set(CMAKE_CXX_COMPILER aarch64-linux-gnu-g++)
-set(CMAKE_CXX_COMPILER_TARGET aarch64-linux-gnu)
 
-set(CMAKE_FIND_ROOT_PATH "/usr")
+
+# Restrict search paths to the target sysroot (set CMAKE_SYSROOT to override /usr)
+set(CMAKE_FIND_ROOT_PATH              /usr)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)

@@ -2,9 +2,9 @@
 
 /************************************************************************
  * \file        locservice/src/ServiceClient.hpp
- * \ingroup     AREG SDK, Automated Real-time Event Grid Software Development Kit examples
+ * \ingroup     Areg SDK, Automated Real-time Event Grid Software Development Kit examples
  * \author      Artak Avetyan
- * \brief       Collection of AREG SDK examples.
+ * \brief       Collection of Areg SDK examples.
  *              This file contains simple implementation of service client to
  *              request message output
  ************************************************************************/
@@ -12,40 +12,34 @@
  * Include files.
  ************************************************************************/
 
-#include "areg/base/GEGlobal.h"
+#include "areg/base/areg_global.h"
 #include "areg/component/Component.hpp"
-#include "demo/13_locsvc/services/HelloWorldClientBase.hpp"
-#include "areg/component/IETimerConsumer.hpp"
+#include "demo/13_locsvc/services/HelloWorldConsumerBase.hpp"
+#include "areg/component/TimerConsumer.hpp"
 
 #include "areg/component/Timer.hpp"
 
 //! \brief  A client component to call request, and process response and broadcast.
 //!         The requests are triggered on each timer timeout.
-class ServiceClient : public    Component
-                    , protected HelloWorldClientBase
-                    , private   IETimerConsumer
+class ServiceClient final   : public    areg::Component
+                            , protected HelloWorldConsumerBase
+                            , private   areg::TimerConsumer
 {
 private:
-    static constexpr unsigned int   TIMEOUT_VALUE   { 100 };    //!< A timeout to trigger request
+    static constexpr uint32_t   TIMEOUT_VALUE   { 100 };    //!< A timeout to trigger request
 
 //////////////////////////////////////////////////////////////////////////
 // Constructor / destructor
 //////////////////////////////////////////////////////////////////////////
 public:
-
-    /**
-     * \brief   Instantiates the component object.
-     * \param   entry   The entry of registry, which describes the component.
-     * \param   owner   The component owning thread.
-     **/
-    ServiceClient(const NERegistry::ComponentEntry & entry, ComponentThread & owner);
+    ServiceClient(const areg::ComponentEntry & entry, areg::ComponentThread & owner);
 
 protected:
 
     /**
      * \brief   The response to hello world request.
      **/
-    virtual void responseHelloWorld( void ) override;
+    void response_hello_world() final;
 
     /**
      * \brief   Server broadcast.
@@ -54,10 +48,10 @@ protected:
      *          This call will be automatically triggered, on every appropriate request call
      * \param   maxNumber   The maximum number of requests.
      **/
-    virtual void broadcastReachedMaximum( int maxNumber ) override;
+    void broadcast_reached_maximum( int32_t maxNumber ) final;
 
 /************************************************************************/
-// IEProxyListener Overrides
+// ProxyListener Overrides
 /************************************************************************/
     /**
      * \brief   Triggered when receives service provider connected / disconnected event.
@@ -70,27 +64,35 @@ protected:
      * \param   proxy   The Service Interface Proxy object, which is notifying service connection.
      * \return  Return true if this service connect notification was relevant to client object.
      **/
-    virtual bool serviceConnected( NEService::eServiceConnection status, ProxyBase & proxy ) override;
+    bool service_connected( areg::ServiceConnectionState status, areg::ProxyBase & proxy ) final;
 
 /************************************************************************/
-// IETimerConsumer interface overrides.
+// TimerConsumer interface finals.
 /************************************************************************/
     /**
      * \brief   Triggered when Timer is expired.
      * \param   timer   The timer object that is expired.
      **/
-    virtual void processTimer( Timer & timer ) override;
+    void process_timer( areg::Timer & timer ) final;
 
+//////////////////////////////////////////////////////////////////////////
+// hidden methods
+//////////////////////////////////////////////////////////////////////////
 private:
+    inline ServiceClient & self()
+    {
+        return (*this);
+    }
+
 //////////////////////////////////////////////////////////////////////////
 // member variables
 //////////////////////////////////////////////////////////////////////////
-    Timer           mTimer; //!< The timer to trigger to send request to output message
+    areg::Timer           mTimer; //!< The timer to trigger to send request to output message
 
 //////////////////////////////////////////////////////////////////////////
 // forbidden calls
 //////////////////////////////////////////////////////////////////////////
 private:
-    ServiceClient( void ) = delete;
-    DECLARE_NOCOPY_NOMOVE( ServiceClient );
+    ServiceClient() = delete;
+    AREG_NOCOPY_NOMOVE( ServiceClient );
 };

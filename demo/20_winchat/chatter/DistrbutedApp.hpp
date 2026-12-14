@@ -10,7 +10,7 @@
 // All rights reserved.
 
 // DistrbutedApp.hpp : main header file for the distrbutedapp application
-// Copyright   : (c) 2021-2023 Aregtech UG.All rights reserved.
+// Copyright   : (c) 2021-2026 Aregtech (Artak Avetyan).
 //
 #pragma once
 
@@ -19,7 +19,7 @@
 #endif
 
 #include "chatter/res/resource.h"       // main symbols
-#include "areg/component/NERegistry.hpp"
+#include "areg/component/Model.hpp"
 
 
 // DistrbutedApp:
@@ -33,12 +33,12 @@ public:
 
     // Overrides
 public:
-    virtual BOOL InitInstance() override;
+    BOOL InitInstance() override;
 
     // Implementation
 
     DECLARE_MESSAGE_MAP()
-    virtual int ExitInstance( ) override;
+    int32_t ExitInstance( ) override;
 };
 
 extern DistrbutedApp theApp;

@@ -1,49 +1,51 @@
 # Demos
 
-```
-This file is part of AREG SDK demo
-Copyright (c) 2022-2023, Aregtech
-Contact: info[at]aregtech.com
-Website: https://www.aregtech.com
-```
+The demo applications of this repository, adapted from the [Areg SDK examples](https://github.com/aregtech/areg-sdk/tree/master/examples) as if they were written as an independent project that uses [Areg SDK](https://github.com/aregtech/areg-sdk) v2.0.0.
 
-## Quick Build
+## Build
 
-The AREG SDK provides a collection of demos that showcase the how to integrate AREG Framework in the projects. 
+From the repository root, with CMake:
 
-Please note that examples labeled as **IPC** (Inter-Process Communication) require the utilization of [_mcrouter_](https://github.com/aregtech/areg-sdk/tree/master/framework/mcrouter) and involve _Public_ services. To successfully test IPC applications, ensure that `mcrouter` is running. Examples not marked as **IPC** only involve _Local_ services and do not require `mcrouter` usage.
-
-To compile the examples, you must first build the _areg_ library and _mcrouter_. The examples can be built using `cmake`, `make`, or `msbuild`. To enable or disable the building of examples, utilize the `AREG_BUILD_EXAMPLES` option in `make` or `cmake`. By default, it is enabled. To disable it, set it to `OFF` or `0`.
-
-Example of quick build using `cmake`:
 ```bash
 cmake -B ./build
-cmake --build ./build -j 8
+cmake --build ./build -j
 ```
 
-Example of quick build using `msbuild`:
-```bash
-msbuild .
+or with MSBuild (or open `areg-sdk-demo.sln` in Visual Studio):
+
+```powershell
+msbuild /m /p:Configuration=Release /p:Platform=x64 areg-sdk-demo.sln
 ```
 
-For more detailed information about the build process and the supported options, refer to the [Software-build](https://github.com/aregtech/areg-sdk/wiki/03.-Software-build) Wiki page of the AREG SDK.
+Both fetch Areg SDK by themselves; see the [root README](../README.md) for the options.
 
----
+## Adding a Demo
 
-# List of Demos
+| Build | What to add |
+|---|---|
+| CMake | A `CMakeLists.txt` in the demo folder that calls `addServiceInterface` / `addStateMachine` with the document path relative to the repository root (`demo/<NN_name>/services/<Doc>.siml`) and `addExecutable` with the sources; then an `include()` line in [CMakeLists.txt](./CMakeLists.txt). |
+| Visual Studio | The `.vcxproj` files of the demo in the solution, depending on `areg-sdk` (and on `NN_generated` for a demo with services); the `.siml` / `.fsml` documents in the list of [demo_generate.bat](./demo_generate.bat), and the generated files in the `NN_generated.vcxproj` project. |
 
-Here is a list of demos available in the AREG SDK:
+Generated headers are included by the document path: `#include "demo/13_locsvc/services/HelloWorldProviderBase.hpp"`.
 
-1. [01_hello](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/01_hello) - A multithreading console application that outputs the "Hello World" message.
-2. [04_trace](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/04_trace) - A multithreading console application for starting and using logging.
-3. [05_timer](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/05_timer) - A multithreading console application for starting the Timer Service and using various timers.
-4. [10_locsvc](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/10_locsvc) - A multithreading console application demonstrating a _Local_ servicing component.
-5. [12_pubsvc](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/12_pubsvc) - A multiprocessing (**IPC**) application demonstrating a _Public_ service and the service client.
-6. [16_pubfsm](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/16_pubfsm) - A multiprocessing (**IPC**) application demonstrating the work of a Finite State-Machine (FSM) using AREG framework features.
-7. [17_winchat](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/17_winchat) - A Windows GUI application (**IPC**) demonstrating dynamic modeling, fault tolerance, and a distributed system.
-8. [19_pubwatchdog](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/19_pubwatchdog) - A multiprocessing (**IPC**) application demonstrating the watchdog feature with a local service.
-9. [21_pubunblock](https://github.com/aregtech/areg-sdk-demo/tree/main/demo/21_pubunblock) - A multiprocessing (**IPC**) application demonstrating manual unblocking of requests to process more pending requests.
+## List of Demos
 
-Please note that the list may be updated periodically. We recommend checking the list regularly.
+🧵 runs in one process. 🚀 needs the Multi-Target Router `mtrouter`, which is built together with the demos.
 
-For more details about each project, refer to t6he _ReadMe.md_ file of each demo project.
+| Demo | Type | Shows |
+|---|---|---|
+| [01_minimalrpc](./01_minimalrpc/) | 🧵 Multithreading | Minimal thread-to-thread RPC with auto-discovery |
+| [02_minimalipc](./02_minimalipc/) | 🚀 Multiprocessing | Minimal inter-process communication via `mtrouter` |
+| [03_helloservice](./03_helloservice/) | 🚀 Multiprocessing | One service in one thread, two threads or two processes |
+| [07_logging](./07_logging/) | 🧵 Multithreading | Method call tracing and message logging |
+| [08_timer](./08_timer/) | 🧵 Multithreading | One-shot, periodic and continuous timers |
+| [13_locsvc](./13_locsvc/) | 🧵 Multithreading | A local service provider and consumer in one process |
+| [15_pubsvc](./15_pubsvc/) | 🚀 Multiprocessing | A public service provider and consumer in separate processes |
+| [19_pubfsm](./19_pubfsm/) | 🚀 Multiprocessing | A generated finite state machine controlling a public service |
+| [20_winchat](./20_winchat/) | 🚀 Multiprocessing | A Windows MFC chat with fault-tolerant public services |
+| [22_pubwatchdog](./22_pubwatchdog/) | 🚀 Multiprocessing | The watchdog restarting a stuck service thread |
+| [24_pubunblock](./24_pubunblock/) | 🚀 Multiprocessing | Manually unblocking requests to answer them later |
+| [26_pubsubmix](./26_pubsubmix/) | 🚀 Multiprocessing | Publish / subscribe mixed across threads and processes |
+| [28_stlsync](./28_stlsync/) | 🧵 Multithreading | Areg synchronization events with STL threads |
+
+Each demo has its own `ReadMe.md`.
