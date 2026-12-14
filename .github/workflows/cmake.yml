@@ -51,16 +51,13 @@ jobs:
         shell: bash
         run: echo "CACHE_DEST=./product/cache/${{matrix.config.name}}" >> "${GITHUB_ENV}"
 
-      - name: Install cygwin on Windows
+      # Installs Cygwin in C:\cygwin and narrows PATH to it, Java and Windows.
+      # The 'shell: bash' steps still run in Git bash.
+      - name: Set up the cygwin host
         if: matrix.config.family == 'cygwin'
-        uses: cygwin/cygwin-install-action@v7
+        uses: aregtech/areg-sdk/.github/actions/setup-host@master
         with:
-          packages: cmake, gcc-g++, git, make
-
-      - name: Set Windows PATH environment variable for cygwin
-        if: matrix.config.family == 'cygwin'
-        shell: pwsh
-        run: echo "PATH=C:\cygwin\bin;$env:PATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          cygwin-packages: cmake, flexdll, gcc-g++, git, make
 
       - name: Select the compiler
         shell: bash
