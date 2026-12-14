@@ -1,20 +1,21 @@
-#ifndef WINCHAT_COMMON_NECOMMON_HPP
-#define WINCHAT_COMMON_NECOMMON_HPP
+#ifndef WINCHAT_COMMON_CHATDEFS_HPP
+#define WINCHAT_COMMON_CHATDEFS_HPP
 /************************************************************************
- * \file            generated/NECommon.hpp
+ * \file            generated/ChatDefs.hpp
  * \brief           Configurations, settings, etc..
  ************************************************************************/
 
-#include "areg/base/GEGlobal.h"
-#include "areg/logging/GELog.h"
+#include "areg/base/areg_global.h"
+#include "areg/logging/areg_log.h"
+#include "areg/base/IOStream.hpp"
 #include "areg/base/DateTime.hpp"
 #include "areg/base/String.hpp"
-#include "areg/base/TEArrayList.hpp"
-#include "areg/base/TEHashMap.hpp"
-#include "areg/base/NEMemory.hpp"
+#include "areg/base/ArrayList.hpp"
+#include "areg/base/HashMap.hpp"
+#include "areg/base/MemoryDefs.hpp"
 #include <tchar.h>
 
-namespace NECommon
+namespace chat
 {
     const char * const  MODEL_NAME_DISTRIBUTED_CLIENT       = "ModelDistributedClient";
     const char * const  MODEL_NAME_CENTRAL_SERVER           = "ModelCentralServer";
@@ -25,70 +26,70 @@ namespace NECommon
     const TCHAR* const  SERVER_NAME                         = _T( "<Register>" );
 
     const char * const  DAY_FORMAT                          = "YYYY-MM-DD ";
-    const int           DAY_FORMAT_LEN                      = 11;
+    const int32_t       DAY_FORMAT_LEN                      = 11;
 
-    typedef struct S_ChatParticipant
+    struct ChatParticipant
     {
-        String      nickName;
-        uint32_t    cookie;
+        areg::String    nickName;
+        uint32_t        cookie;
 
-    } sChatParticipant;
+    };
 
-    inline bool operator == (const sChatParticipant & lsh, const sChatParticipant & rsh)
+    inline bool operator == (const ChatParticipant & lsh, const ChatParticipant & rsh)
     {
         return (lsh.cookie == rsh.cookie ? lsh.nickName == rsh.nickName : false);
     }
 
-    const   int     MAXLEN_NICKNAME = 64;
-    const   int     MAXLEN_MESSAGE  = 512;
+    const   int32_t     MAXLEN_NICKNAME = 64;
+    const   int32_t     MAXLEN_MESSAGE  = 512;
 
-    typedef struct S_MessageData
+    struct MessageData
     {
         TCHAR       nickName[MAXLEN_NICKNAME + 1];
         TCHAR       message[ MAXLEN_MESSAGE  + 1];
         uint64_t    dataSave;
         uint64_t    timeSend;
         uint64_t    timeReceived;
-    } sMessageData;
+    } ;
 
     /**
      * \brief creates new message data.
      **/
-    inline NECommon::sMessageData * newData();
+    inline chat:: MessageData * newData();
 
-    inline void getWidths( int widthTotal, int columns, int & width1, int & width2 );
+    inline void getWidths( int32_t widthTotal, int32_t columns, int32_t & width1, int32_t & width2 );
 
     /**
      * \brief   Invalid session ID
-     *          NECommon::InvalidSession
+     *          chat::InvalidSession
      **/
     const uint64_t  InvalidSession      = 0;
     /**
      * \brief   Invalid cookie
-     *          NECommon::InvalidCookie
+     *          chat::InvalidCookie
      **/
     const uint32_t  InvalidCookie       = 0;
     /**
      * \brief   The maximum length of message
-     *          NECommon::MaxlenNickname
+     *          chat::MaxlenNickname
      **/
     const uint32_t  MaxlenNickname      = 64;
     /**
      * \brief   The maximum length of message
-     *          NECommon::MaxlenMessage
+     *          chat::MaxlenMessage
      **/
     const uint32_t  MaxlenMessage       = 512;
     /**
      * \brief   Invalid Nick-name
-     *          NECommon::InvalidNickname
+     *          chat::InvalidNickname
      **/
-    const String  InvalidNickname     = "";
+    const areg::String  InvalidNickname     = "";
 
 	/************************************************************************
-	 * \brief   NECommon::sConnection
+	 * \brief   chat::ConnectionRecord
 	 *          Connection data
 	 ************************************************************************/
-	struct sConnection
+	struct ConnectionRecord
 	{
 
 	//////////////////////////////////////////////////////////////////////////
@@ -98,20 +99,20 @@ namespace NECommon
 	    /**
 	     * \brief   Every field of structure should have default constructor.
 	     **/
-	    inline sConnection( void );
+	    inline ConnectionRecord();
         /**
-         * \brief   Initialize sConnection data by setting parameters.
+         * \brief   Initialize ConnectionRecord data by setting parameters.
          **/
-        inline sConnection( const uint32_t & _cookie, const String & _nickName, const DateTime & _connectTime, const DateTime & _connectedTime );
+        inline ConnectionRecord( const uint32_t & _cookie, const areg::String & _nickName, const areg::DateTime & _connectTime, const areg::DateTime & _connectedTime );
 	    /**
 	     * \brief   Copies data from given source. Every filed of structure should have copy constructor.
-	     * \param   src     The source of sConnection structure to copy data
+	     * \param   src     The source of ConnectionRecord structure to copy data
 	     **/
-	    inline sConnection( const sConnection & src );
+	    inline ConnectionRecord( const ConnectionRecord & src );
 	    /**
 	     * \brief   Destructor. No extra function is called, every field of structure should be able to be cleaned.
 	     **/
-	    inline ~sConnection( void );
+	    inline ~ConnectionRecord();
 
 	//////////////////////////////////////////////////////////////////////////
 	// Basic operators
@@ -119,32 +120,36 @@ namespace NECommon
 
 	    /**
 	     * \brief   Copies data from given source
-	     * \param   src     The source of sConnection structure to copy data.
+	     * \param   src     The source of ConnectionRecord structure to copy data.
 	     **/
-	    inline const NECommon::sConnection & operator = ( const NECommon::sConnection & src );
+	    inline const chat::ConnectionRecord & operator = ( const chat::ConnectionRecord & src );
 
 	    /**
-	     * \brief   Checks equality and returns true if 2 instances of sConnection are equal
-	     * \param   other   The instance of sConnection to compare
+	     * \brief   Checks equality and returns true if 2 instances of ConnectionRecord are equal
+	     * \param   other   The instance of ConnectionRecord to compare
 	     * \return  Returns true if 2 instances are equal
 	     **/
-	    inline bool operator == ( const NECommon::sConnection & other ) const;
+	    inline bool operator == ( const chat::ConnectionRecord & other ) const noexcept;
 
         /**
-         * \brief   Checks inequality and returns true if 2 instances of sConnection are not equal
-         * \param   other   The instance of sConnection to compare
+         * \brief   Checks inequality and returns true if 2 instances of ConnectionRecord are not equal
+         * \param   other   The instance of ConnectionRecord to compare
          * \return  Returns true if 2 instances are not equal
          **/
-	    inline bool operator != ( const NECommon::sConnection & other ) const;
+	    inline bool operator != ( const chat::ConnectionRecord & other ) const noexcept;
 
 	    /**
-	     * \brief   Converts data to unsigned int, which might be used as a hash key value in map object.
+	     * \brief   Converts data to uint32_t, which might be used as a hash key value in map object.
          *          The conversion is a sum of each field of structure
 	     **/
-	     inline operator size_t ( void ) const;
+	     inline explicit operator size_t () const noexcept;
+
+         friend inline const areg::InStream& operator >> (const areg::InStream& stream, chat::ConnectionRecord& input);
+
+         friend inline areg::OutStream& operator << (areg::OutStream& stream, const chat::ConnectionRecord& output);
 
 	//////////////////////////////////////////////////////////////////////////
-	// sConnection fields
+	// ConnectionRecord fields
 	///////////////////////////////////////////////////////////////////////////
 
 	    /**
@@ -156,37 +161,37 @@ namespace NECommon
 	    /**
 	     * \brief   Connection client nick name, should be unique
 	     **/
-	    String    nickName;
+	    areg::String    nickName;
 
 	    /**
 	     * \brief   Connection request date-time
 	     **/
-	    DateTime  connectTime;
+	    areg::DateTime  connectTime;
 
 	    /**
 	     * \brief   Connection registered / accepted date-time
 	     **/
-	    DateTime  connectedTime;
+	    areg::DateTime  connectedTime;
 
 	};
 
 	/**
-	 * \brief	NECommon::ListConnections
-	 *			Internal custom type definition of TEArrayList<sConnection>
+	 * \brief	chat::ListConnections
+	 *			Internal custom type definition of ArrayList<ConnectionRecord>
 	 **/
-    using ListConnections   = TEArrayList<sConnection>;
+    using ListConnections   = areg::ArrayList<ConnectionRecord>;
 
 	/**
-	 * \brief	NECommon::MapConnections
-     *			Internal custom type definition of TEHashMap<uint32_t, sConnection>
+	 * \brief	chat::MapConnections
+     *			Internal custom type definition of HashMap<uint32_t, ConnectionRecord>
      **/
-    using MapConnections    = TEHashMap<uint32_t, sConnection >;
+    using MapConnections    = areg::HashMap<uint32_t, ConnectionRecord >;
 
 	/************************************************************************
-	 * \brief   NECommon::sParticipant
+	 * \brief   chat::Participant
 	 *          DESCRIPTION MISSED
 	 ************************************************************************/
-	struct sParticipant
+	struct Participant
 	{
 
 	//////////////////////////////////////////////////////////////////////////
@@ -196,16 +201,16 @@ namespace NECommon
 	    /**
 	     * \brief   Every field of structure should have default constructor.
 	     **/
-	    inline sParticipant( void );
+	    inline Participant();
 	    /**
 	     * \brief   Copies data from given source. Every filed of structure should have copy constructor.
-	     * \param   src     The source of sParticipant structure to copy data
+	     * \param   src     The source of Participant structure to copy data
 	     **/
-	    inline sParticipant( const sParticipant & src );
+	    inline Participant( const Participant & src );
 	    /**
 	     * \brief   Destructor. No extra function is called, every field of structure should be able to be cleaned.
 	     **/
-	    inline ~sParticipant( void );
+	    inline ~Participant();
 
 	//////////////////////////////////////////////////////////////////////////
 	// Basic operators
@@ -213,32 +218,36 @@ namespace NECommon
 
 	    /**
 	     * \brief   Copies data from given source
-	     * \param   src     The source of sParticipant structure to copy data.
+	     * \param   src     The source of Participant structure to copy data.
 	     **/
-	    inline const NECommon::sParticipant & operator = ( const NECommon::sParticipant & src );
+	    inline const chat::Participant & operator = ( const chat::Participant & src );
 
 	    /**
-	     * \brief   Checks equality and returns true if 2 instances of sParticipant are equal
-	     * \param   other   The instance of sParticipant to compare
+	     * \brief   Checks equality and returns true if 2 instances of Participant are equal
+	     * \param   other   The instance of Participant to compare
 	     * \return  Returns true if 2 instances are equal
 	     **/
-	    inline bool operator == ( const NECommon::sParticipant & other ) const;
+	    inline bool operator == ( const chat::Participant & other ) const noexcept;
 
         /**
-         * \brief   Checks inequality and returns true if 2 instances of sParticipant are not equal
-         * \param   other   The instance of sParticipant to compare
+         * \brief   Checks inequality and returns true if 2 instances of Participant are not equal
+         * \param   other   The instance of Participant to compare
          * \return  Returns true if 2 instances are not equal
          **/
-	    inline bool operator != ( const NECommon::sParticipant & other ) const;
+	    inline bool operator != ( const chat::Participant & other ) const noexcept;
 
 	    /**
-	     * \brief   Converts data to unsigned int, which might be used as a hash key value in map object.
+	     * \brief   Converts data to uint32_t, which might be used as a hash key value in map object.
          *          The conversion is a sum of each field of structure
 	     **/
-	     inline operator size_t ( void ) const;
+	    inline explicit operator size_t () const noexcept;
+
+        friend inline const areg::InStream& operator >> (const areg::InStream& stream, chat::Participant& input);
+
+        friend inline areg::OutStream& operator << (areg::OutStream& stream, const chat::Participant& output);
 
 	//////////////////////////////////////////////////////////////////////////
-	// sParticipant fields
+	// Participant fields
 	///////////////////////////////////////////////////////////////////////////
 
 	    /**
@@ -256,40 +265,40 @@ namespace NECommon
 	    /**
 	     * \brief   DESCRIPTION MISSED
 	     **/
-	    String    nickName;
+	    areg::String    nickName;
 
 	};
 
-    using sInitiator        = sParticipant;
+    using sInitiator        = Participant;
 
 	/**
-	 * \brief	NECommon::ListConnections
-	 *			Internal custom type definition of TEArrayList<sConnection>
+	 * \brief	chat::ListConnections
+	 *			Internal custom type definition of ArrayList<ConnectionRecord>
 	 **/
-	using ListParticipants  = TEArrayList<sParticipant>;
+	using ListParticipants  = areg::ArrayList<Participant>;
 
 	/**
-	 * \brief	NECommon::MapDirectConnections
-	 *			Internal custom type definition of TEHashMap<String, PairConnection>
+	 * \brief	chat::MapDirectConnections
+	 *			Internal custom type definition of HashMap<String, PairConnection>
 	 **/
-	using MapParticipants   = TEHashMap<sInitiator, ListParticipants>;
+	using MapParticipants   = areg::HashMap<sInitiator, ListParticipants>;
 
 }
 
-inline void NECommon::getWidths( int widthTotal, int columns, int & width1, int & width2 )
+inline void chat::getWidths( int32_t widthTotal, int32_t columns, int32_t & width1, int32_t & width2 )
 {
     width1 = width2 = widthTotal / (columns + 0);
     // width2 = (widthTotal - width1) / (columns - 1);
 }
 
 /************************************************************************
- * NECommon::sConnection structure
+ * chat::ConnectionRecord structure
  ************************************************************************/
 
 /**
  * Every field of structure should have default constructor.
  **/
-inline NECommon::sConnection::sConnection( void )
+inline chat::ConnectionRecord::ConnectionRecord()
     : cookie          ( InvalidCookie )
     , nickName        (  )
     , connectTime     (  )
@@ -297,9 +306,9 @@ inline NECommon::sConnection::sConnection( void )
 {
 }
 /**
- * \brief   Initialize sConnection data by setting parameters.
+ * \brief   Initialize ConnectionRecord data by setting parameters.
  **/
-inline NECommon::sConnection::sConnection( const uint32_t & _cookie, const String & _nickName, const DateTime & _connectTime, const DateTime & _connectedTime )
+inline chat::ConnectionRecord::ConnectionRecord( const uint32_t & _cookie, const areg::String & _nickName, const areg::DateTime & _connectTime, const areg::DateTime & _connectedTime )
     : cookie          ( _cookie )
     , nickName        ( _nickName )
     , connectTime     ( _connectTime )
@@ -309,7 +318,7 @@ inline NECommon::sConnection::sConnection( const uint32_t & _cookie, const Strin
 /**
  * Every filed of structure should have copy constructor.
  **/
-inline NECommon::sConnection::sConnection( const NECommon::sConnection & src )
+inline chat::ConnectionRecord::ConnectionRecord( const chat::ConnectionRecord & src )
     : cookie          ( src.cookie )
     , nickName        ( src.nickName )
     , connectTime     ( src.connectTime )
@@ -319,15 +328,15 @@ inline NECommon::sConnection::sConnection( const NECommon::sConnection & src )
 /**
  * No extra function is called, every field of structure should be able to be cleaned.
  **/
-inline NECommon::sConnection::~sConnection( void )
+inline chat::ConnectionRecord::~ConnectionRecord()
 {
 }
 /**
  * Copies data from given source.
  **/
-inline const NECommon::sConnection & NECommon::sConnection::operator = ( const NECommon::sConnection & src )
+inline const chat::ConnectionRecord & chat::ConnectionRecord::operator = ( const chat::ConnectionRecord & src )
 {
-    if ( static_cast<const NECommon::sConnection *>(this) != &src )
+    if ( static_cast<const chat::ConnectionRecord *>(this) != &src )
     {
         this->cookie          = src.cookie;
         this->nickName        = src.nickName;
@@ -337,35 +346,35 @@ inline const NECommon::sConnection & NECommon::sConnection::operator = ( const N
     return (*this);
 }
 /**
- * Checks equality of 2 instances of NECommon::sConnection objects.
+ * Checks equality of 2 instances of chat::ConnectionRecord objects.
  **/
-inline bool NECommon::sConnection::operator == ( const NECommon::sConnection & other ) const
+inline bool chat::ConnectionRecord::operator == ( const chat::ConnectionRecord & other ) const noexcept
 {
     return  ( this == &other ? true : (this->cookie == other.cookie) && (this->nickName == other.nickName) );
 }
 /**
- * Checks inequality of 2 instances of NECommon::sConnection objects.
+ * Checks inequality of 2 instances of chat::ConnectionRecord objects.
  **/
-inline bool NECommon::sConnection::operator != ( const NECommon::sConnection & other ) const
+inline bool chat::ConnectionRecord::operator != ( const chat::ConnectionRecord & other ) const noexcept
 {
     return  ( this == &other ? false : (this->cookie != other.cookie) || (this->nickName == other.nickName) );
 }
 /**
- * \brief   Converts data to unsigned int, which might be used as a hash key value in map object.
+ * \brief   Converts data to uint32_t, which might be used as a hash key value in map object.
  *          The conversion is a sum of each field of structure
  **/
- inline NECommon::sConnection::operator size_t ( void ) const
+ inline chat::ConnectionRecord::operator size_t () const noexcept
  {
-    return  ( static_cast<size_t>( cookie ) + static_cast<unsigned int>( nickName ) );
+    return  ( static_cast<size_t>( cookie ) + static_cast<uint32_t>( nickName ) );
  }
 
 /**
- * \brief   Streaming operator. Reads and instantiates NECommon::sConnection structure field entries from stream.
+ * \brief   Streaming operator. Reads and instantiates chat::ConnectionRecord structure field entries from stream.
  * \param   stream      The streaming object to read fields data of structure
- * \param   input       The instance of NECommon::sConnection structure to write data
+ * \param   input       The instance of chat::ConnectionRecord structure to write data
  * \return  Returns the reference of streaming object.
  **/
-inline const IEInStream & operator >> ( const IEInStream & stream, NECommon::sConnection & input )
+inline const areg::InStream & chat::operator >> ( const areg::InStream & stream, chat::ConnectionRecord & input )
 {
     stream  >> input.cookie;
     stream  >> input.nickName;
@@ -373,13 +382,14 @@ inline const IEInStream & operator >> ( const IEInStream & stream, NECommon::sCo
     stream  >> input.connectedTime;
     return stream;
 }
+
 /**
- * \brief   Streaming operator. Writes NECommon::sConnection structure field entries to stream object.
+ * \brief   Streaming operator. Writes chat::ConnectionRecord structure field entries to stream object.
  * \param   stream      The streaming object to write fields data from structure
- * \param   output      The instance of NECommon::sConnection structure to read data
+ * \param   output      The instance of chat::ConnectionRecord structure to read data
  * \return  Returns the reference of streaming object.
  **/
-inline IEOutStream & operator << ( IEOutStream & stream, const NECommon::sConnection & output )
+inline areg::OutStream & chat::operator << ( areg::OutStream & stream, const chat::ConnectionRecord & output )
 {
     stream  << output.cookie;
     stream  << output.nickName;
@@ -389,31 +399,32 @@ inline IEOutStream & operator << ( IEOutStream & stream, const NECommon::sConnec
 }
 
 //////////////////////////////////////////////////////////////////////////
-// Hasher of NECommon::sConnection object
+// Hasher of chat::ConnectionRecord object
 //////////////////////////////////////////////////////////////////////////
 /**
- * \brief   A template to calculate hash value of the NECommon::sConnection.
+ * \brief   A template to calculate hash value of the chat::ConnectionRecord.
  */
 namespace std
 {
-    template<> struct hash<NECommon::sConnection>
+    template<> struct hash<chat::ConnectionRecord>
     {
-        //! A function to convert NECommon::sConnection object to unsigned int.
-        inline unsigned int operator()(const NECommon::sConnection & key) const
+        //! A function to convert chat::ConnectionRecord object to uint32_t.
+        inline uint32_t operator()(const chat::ConnectionRecord & key) const noexcept
         {
-            return static_cast<unsigned int>(key);
+            size_t value{ static_cast<size_t>(key) };
+            return static_cast<uint32_t>(value);
         }
     };
 }
 
 /************************************************************************
- * NECommon::sParticipant structure
+ * chat::Participant structure
  ************************************************************************/
 
 /**
  * Every field of structure should have default constructor.
  **/
-inline NECommon::sParticipant::sParticipant( void )
+inline chat::Participant::Participant()
     : sessionId   ( InvalidSession )
     , cookie      ( InvalidCookie )
     , nickName    (  )
@@ -421,7 +432,7 @@ inline NECommon::sParticipant::sParticipant( void )
 /**
  * Every filed of structure should have copy constructor.
  **/
-inline NECommon::sParticipant::sParticipant( const NECommon::sParticipant & src )
+inline chat::Participant::Participant( const chat::Participant & src )
     : sessionId   ( src.sessionId )
     , cookie      ( src.cookie )
     , nickName    ( src.nickName )
@@ -429,14 +440,14 @@ inline NECommon::sParticipant::sParticipant( const NECommon::sParticipant & src 
 /**
  * No extra function is called, every field of structure should be able to be cleaned.
  **/
-inline NECommon::sParticipant::~sParticipant( void )
+inline chat::Participant::~Participant()
 {      }
 /**
  * Copies data from given source.
  **/
-inline const NECommon::sParticipant & NECommon::sParticipant::operator = ( const NECommon::sParticipant & src )
+inline const chat::Participant & chat::Participant::operator = ( const chat::Participant & src )
 {
-    if ( static_cast<const NECommon::sParticipant *>(this) != &src )
+    if ( static_cast<const chat::Participant *>(this) != &src )
     {
         this->sessionId   = src.sessionId;
         this->cookie      = src.cookie;
@@ -445,9 +456,9 @@ inline const NECommon::sParticipant & NECommon::sParticipant::operator = ( const
     return (*this);
 }
 /**
- * Checks equality of 2 instances of NECommon::sParticipant objects.
+ * Checks equality of 2 instances of chat::Participant objects.
  **/
-inline bool NECommon::sParticipant::operator == ( const NECommon::sParticipant & other ) const
+inline bool chat::Participant::operator == ( const chat::Participant & other ) const noexcept
 {
     return  (   this == &other ? true :
                     ( this->sessionId   == other.sessionId )
@@ -456,9 +467,9 @@ inline bool NECommon::sParticipant::operator == ( const NECommon::sParticipant &
             );
 }
 /**
- * Checks inequality of 2 instances of NECommon::sParticipant objects.
+ * Checks inequality of 2 instances of chat::Participant objects.
  **/
-inline bool NECommon::sParticipant::operator != ( const NECommon::sParticipant & other ) const
+inline bool chat::Participant::operator != ( const chat::Participant & other ) const noexcept
 {
     return  (   this == &other ? false :
                     ( this->sessionId   != other.sessionId )
@@ -467,20 +478,20 @@ inline bool NECommon::sParticipant::operator != ( const NECommon::sParticipant &
             );
 }
 /**
- * \brief   Converts data to unsigned int, which might be used as a hash key value in map object.
+ * \brief   Converts data to uint32_t, which might be used as a hash key value in map object.
  *          The conversion is a sum of each field of structure
  **/
- inline NECommon::sParticipant::operator size_t ( void ) const
+ inline chat::Participant::operator size_t () const noexcept
  {
-    return  ( static_cast<size_t>( sessionId ) + static_cast<size_t>( cookie ) + static_cast<unsigned int>( nickName ) );
+    return  ( static_cast<size_t>( sessionId ) + static_cast<size_t>( cookie ) + static_cast<uint32_t>( nickName ) );
  }
 /**
- * \brief   Streaming operator. Reads and instantiates NECommon::sParticipant structure field entries from stream.
+ * \brief   Streaming operator. Reads and instantiates chat::Participant structure field entries from stream.
  * \param   stream      The streaming object to read fields data of structure
- * \param   input       The instance of NECommon::sParticipant structure to write data
+ * \param   input       The instance of chat::Participant structure to write data
  * \return  Returns the reference of streaming object.
  **/
-inline const IEInStream & operator >> ( const IEInStream & stream, NECommon::sParticipant & input )
+inline const areg::InStream & chat::operator >> ( const areg::InStream & stream, chat::Participant & input )
 {
     stream  >> input.sessionId;
     stream  >> input.cookie;
@@ -488,12 +499,12 @@ inline const IEInStream & operator >> ( const IEInStream & stream, NECommon::sPa
     return stream;
 }
 /**
- * \brief   Streaming operator. Writes NECommon::sParticipant structure field entries to stream object.
+ * \brief   Streaming operator. Writes chat::Participant structure field entries to stream object.
  * \param   stream      The streaming object to write fields data from structure
- * \param   output      The instance of NECommon::sParticipant structure to read data
+ * \param   output      The instance of chat::Participant structure to read data
  * \return  Returns the reference of streaming object.
  **/
-inline IEOutStream & operator << ( IEOutStream & stream, const NECommon::sParticipant & output )
+inline areg::OutStream & chat::operator << ( areg::OutStream & stream, const chat::Participant & output )
 {
     stream  << output.sessionId;
     stream  << output.cookie;
@@ -502,32 +513,33 @@ inline IEOutStream & operator << ( IEOutStream & stream, const NECommon::sPartic
 }
 
 //////////////////////////////////////////////////////////////////////////
-// Hasher of NECommon::sParticipant object
+// Hasher of chat::Participant object
 //////////////////////////////////////////////////////////////////////////
 /**
- * \brief   A template to calculate hash value of the NECommon::sParticipant.
+ * \brief   A template to calculate hash value of the chat::Participant.
  */
 namespace std
 {
-    template<> struct hash<NECommon::sParticipant>
+    template<> struct hash<chat::Participant>
     {
-        //! A function to convert NECommon::sParticipant object to unsigned int.
-        inline unsigned int operator()(const NECommon::sParticipant& key) const
+        //! A function to convert chat::Participant object to uint32_t.
+        inline uint32_t operator()(const chat::Participant& key) const noexcept
         {
-            return static_cast<unsigned int>(key);
+            size_t value{ static_cast<size_t>(key) };
+            return static_cast<uint32_t>(value);
         }
     };
 }
 
 
-inline NECommon::sMessageData * NECommon::newData( )
+inline chat:: MessageData * chat::newData( )
 {
-    NECommon::sMessageData * result = DEBUG_NEW NECommon::sMessageData;
+    chat:: MessageData * result = DEBUG_NEW chat:: MessageData;
     if ( result != nullptr )
     {
-        NEMemory::memZero(reinterpret_cast<void *>(result), sizeof( NECommon::sMessageData ));
+        areg::mem_zero(reinterpret_cast<void *>(result), sizeof( chat:: MessageData ));
     }
 
     return result;
 }
-#endif // !WINCHAT_COMMON_NECOMMON_HPP
+#endif // !WINCHAT_COMMON_CHATDEFS_HPP

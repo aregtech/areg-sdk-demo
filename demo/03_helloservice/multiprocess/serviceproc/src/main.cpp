@@ -2,7 +2,7 @@
  * \file    multiprocess/serviceproc/src/main.cpp
  * \brief   Runs service in the process.
  **/
-#include "areg/base/GEGlobal.h"
+#include "areg/base/areg_global.h"
 #include "areg/appbase/Application.hpp"
 #include "areg/component/ComponentLoader.hpp"
 
@@ -18,39 +18,34 @@
 //!< The name of model
 constexpr char const _modelName[]{ "ServiceModel" };
 
-// Describe model, register the provided service in this model
-BEGIN_MODEL(_modelName)
-
-    BEGIN_REGISTER_THREAD( "Thread1", NECommon::WATCHDOG_IGNORE )
-        BEGIN_REGISTER_COMPONENT( "ServiceComponent", ServiceComponent )
-            REGISTER_IMPLEMENT_SERVICE( NEHelloService::ServiceName, NEHelloService::InterfaceVersion )
-        END_REGISTER_COMPONENT( "ServiceComponent" )
-    END_REGISTER_THREAD( "Thread1" )
-
-// end of model description
-END_MODEL(_modelName)
-
 //////////////////////////////////////////////////////////////////////////
 // main method
 //////////////////////////////////////////////////////////////////////////
 
-int main( void )
+int main()
 {
     // Initialize application, enable logging, servicing, routing, timer and watchdog.
     // Use default settings.
-    Application::initApplication( );
+    areg::Application::setup( );
+
+    // The service in "Thread1" of this process.
+    areg::Model model(_modelName);
+    model.add_thread("Thread1")
+         .add_component<ServiceComponent>("ServiceComponent")
+         .add_supported_service(HelloService::ServiceName, HelloService::InterfaceVersion);
+    areg::ComponentLoader::add_model_unique(model);
 
     // load model to initialize components
-    Application::loadModel(_modelName);
+    areg::Application::load_model(_modelName);
 
     // wait until Application quit signal is set.
-    Application::waitAppQuit(NECommon::WAIT_INFINITE);
+    areg::Application::wait_quit(areg::WAIT_INFINITE);
 
     // stop and unload components
-    Application::unloadModel(_modelName);
+    areg::Application::unload_model(_modelName);
 
     // release and cleanup resources of application.
-    Application::releaseApplication();
+    areg::Application::release();
 
     return 0;
 }

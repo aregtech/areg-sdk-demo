@@ -44,30 +44,37 @@
   <ItemGroup>
     <None Include="services\PowerManager.siml" />
     <None Include="services\TrafficController.siml" />
+    <None Include="services\TrafficLight.fsml" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\NEPowerManager.cpp" />
-    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\NETrafficController.cpp" />
-    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManagerClientBase.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManager.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficController.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManagerConsumerBase.cpp" />
     <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManagerEvents.cpp" />
     <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManagerProxy.cpp" />
-    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManagerStub.cpp" />
-    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficControllerClientBase.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManagerProviderBase.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficControllerConsumerBase.cpp" />
     <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficControllerEvents.cpp" />
     <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficControllerProxy.cpp" />
-    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficControllerStub.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficControllerProviderBase.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficLightDefs.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficLightFSM.cpp" />
+    <ClCompile Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficLightActionHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\NEPowerManager.hpp" />
-    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\NETrafficController.hpp" />
-    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\PowerManagerClientBase.hpp" />
-    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\PowerManagerStub.hpp" />
-    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\TrafficControllerClientBase.hpp" />
-    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\TrafficControllerStub.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\PowerManager.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\TrafficController.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\PowerManagerConsumerBase.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\PowerManagerProviderBase.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\TrafficControllerConsumerBase.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\TrafficControllerProviderBase.hpp" />
     <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManagerEvents.hpp" />
     <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\private\PowerManagerProxy.hpp" />
     <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficControllerEvents.hpp" />
     <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\private\TrafficControllerProxy.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\TrafficLightDefs.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\TrafficLightFSM.hpp" />
+    <ClInclude Include="$(AregGenerateDir)demo\19_pubfsm\services\TrafficLightActionHandler.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

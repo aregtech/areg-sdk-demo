@@ -18,6 +18,9 @@ build/*
 out/*
 product/*
 
+# Areg SDK cloned by the areg-sdk project of the solution
+thirdparty/areg-sdk/
+
 # Compiled Object files
 *.slo
 *.lo

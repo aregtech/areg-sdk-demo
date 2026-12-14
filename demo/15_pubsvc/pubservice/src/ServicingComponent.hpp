@@ -2,9 +2,9 @@
 
 /************************************************************************
  * \file        pubservice/src/ServicingComponent.hpp
- * \ingroup     AREG SDK, Automated Real-time Event Grid Software Development Kit examples
+ * \ingroup     Areg SDK, Automated Real-time Event Grid Software Development Kit examples
  * \author      Artak Avetyan
- * \brief       Collection of AREG SDK examples.
+ * \brief       Collection of Areg SDK examples.
  *              This file contains simple implementation of servicing component
  *              to output message and shutdown.
  ************************************************************************/
@@ -12,9 +12,9 @@
  * Include files.
  ************************************************************************/
 
-#include "areg/base/GEGlobal.h"
+#include "areg/base/areg_global.h"
 #include "areg/component/Component.hpp"
-#include "demo/15_pubsvc/services/HelloWorldStub.hpp"
+#include "demo/15_pubsvc/services/HelloWorldProviderBase.hpp"
 
 //////////////////////////////////////////////////////////////////////////
 // ServicingComponent class declaration
@@ -26,22 +26,17 @@
  *              b. Request without response;
  *              c. Broadcasts with a parameter;
  **/
-class ServicingComponent    : public    Component
-                            , protected HelloWorldStub
+class ServicingComponent final  : public    areg::Component
+                                , protected HelloWorldProviderBase
 {
     //!< The type of list of connected clients.
-    using ClientList = TELinkedList<NEHelloWorld::sConnectedClient>;
+    using ClientList = areg::LinkedList<HelloWorld::sConnectedClient>;
 
 //////////////////////////////////////////////////////////////////////////
 // Constructor / destructor
 //////////////////////////////////////////////////////////////////////////
 public:
-    /**
-     * \brief   Instantiates the component object.
-     * \param   entry   The entry of registry, which describes the component.
-     * \param   owner   The component owning thread.
-     **/
-    ServicingComponent(const NERegistry::ComponentEntry & entry, ComponentThread & owner);
+    ServicingComponent(const areg::ComponentEntry & entry, areg::ComponentThread & owner);
 
 //////////////////////////////////////////////////////////////////////////
 // HelloWorld Interface Requests
@@ -52,9 +47,9 @@ protected:
      * \brief   Request call.
      *          Request to print hello world
      * \param   roleName    The role name of client component that requested to print hello world
-     * \see     responseHelloWorld
+     * \see     hello_world
      **/
-    virtual void requestHelloWorld( const String & roleName ) override;
+    void request_hello_world( const areg::String & roleName ) final;
 
     /**
      * \brief   Request call.
@@ -63,18 +58,27 @@ protected:
      * \param   roleName    Service client component role name
      * \note    Has no response
      **/
-    virtual void requestShutdownService( unsigned int clientID, const String & roleName ) override;
+    void request_shutdown_service( uint32_t clientID, const areg::String & roleName ) final;
 
 //////////////////////////////////////////////////////////////////////////
 // Member variables
 //////////////////////////////////////////////////////////////////////////
 private:
-    ClientList      mClientList;    //!< The list of connected clients.
-    signed short    mRemainRequest; //!< The maximum number of processing requests.
+    ClientList  mClientList;    //!< The list of connected clients.
+    int16_t     mRemainRequest; //!< The maximum number of processing requests.
+
+//////////////////////////////////////////////////////////////////////////
+// Hidden calls
+//////////////////////////////////////////////////////////////////////////
+private:
+    inline ServicingComponent & self()
+    {
+        return (*this);
+    }
 
 //////////////////////////////////////////////////////////////////////////
 // Forbidden calls
 //////////////////////////////////////////////////////////////////////////
-    ServicingComponent( void ) = delete;
-    DECLARE_NOCOPY_NOMOVE( ServicingComponent );
+    ServicingComponent() = delete;
+    AREG_NOCOPY_NOMOVE( ServicingComponent );
 };

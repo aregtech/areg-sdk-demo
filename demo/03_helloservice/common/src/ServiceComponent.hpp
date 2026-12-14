@@ -4,33 +4,41 @@
  **/
 #pragma once
 
-#include "areg/base/GEGlobal.h"
+#include "areg/base/areg_global.h"
 #include "areg/component/Component.hpp"
-#include "demo/03_helloservice/services/HelloServiceStub.hpp"
+#include "demo/03_helloservice/services/HelloServiceProviderBase.hpp"
 
 //////////////////////////////////////////////////////////////////////////
 // ServiceComponent declaration
 //////////////////////////////////////////////////////////////////////////
-class ServiceComponent  : public    Component
-                        , protected HelloServiceStub
+class ServiceComponent final : public    areg::Component
+                             , protected HelloServiceProviderBase
 {
 public:
-    ServiceComponent(const NERegistry::ComponentEntry & entry, ComponentThread & owner);
+    ServiceComponent(const areg::ComponentEntry & entry, areg::ComponentThread & owner);
 
-protected:
 //////////////////////////////////////////////////////////////////////////
 // HelloService Interface Requests
 //////////////////////////////////////////////////////////////////////////
+protected:
     /**
      * \brief   The request to output a greeting.
      * \param   client  The name of the client to output the greeting.
      **/
-    virtual void requestHelloService( const String & client ) override;
+    void request_hello_service( const areg::String & client ) final;
+
+//////////////////////////////////////////////////////////////////////////
+// Hidden function calls
+//////////////////////////////////////////////////////////////////////////
+private:
+    //!< The wrapper of this pointer.
+    inline ServiceComponent & self()
+    {   return (*this); }
 
 //////////////////////////////////////////////////////////////////////////
 // Forbidden calls
 //////////////////////////////////////////////////////////////////////////
 private:
-    ServiceComponent( void ) = delete;
-    DECLARE_NOCOPY_NOMOVE( ServiceComponent );
+    ServiceComponent() = delete;
+    AREG_NOCOPY_NOMOVE( ServiceComponent );
 };

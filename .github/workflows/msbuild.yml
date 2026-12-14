@@ -1,6 +1,8 @@
 # ##################################################################
 #
-# MSBuild workflow for areg-sdk Demo project
+# MSBuild workflow for the Areg SDK demo project.
+# The 'areg-sdk' project of the solution clones Areg SDK into
+# 'thirdparty/areg-sdk' and builds its framework projects.
 #
 # ##################################################################
 name: MSBuild
@@ -10,68 +12,41 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
-env:
-  # Path to the solution file relative to the root of the project.
-  SOLUTION_FILE_PATH: .
-
-  # Configuration type to build.
-  # You can convert this to a build matrix if you need coverage of multiple configuration types.
-  # https://docs.github.com/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
-  BUILD_CONFIGURATION: Release
+concurrency:
+  group: ${{github.workflow}}-${{github.ref}}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
+env:
+  SOLUTION_FILE_PATH: areg-sdk-demo.sln
+  BUILD_CONFIGURATION: Release
+
 jobs:
-  build-tests:
+  build:
     name: ${{matrix.config.name}}
     runs-on: windows-latest
+    timeout-minutes: 60
 
     strategy:
       fail-fast: false
       matrix:
-        config: # Create matrix with combinations
-          # Compile for 32-bit platform, enabled AREG extensions and logs
-          - {name: MSBuild-Win32-ext-log,     platform: Win32,  extend: 1,  logs: 1}
-          # Compile for 32-bit platform, enabled AREG extensions and no logs
-          - {name: MSBuild-Win32-ext-nolog,   platform: Win32,  extend: 1,  logs: 0}
-          # Compile for 32-bit platform, disable AREG extensions and logs
-          - {name: MSBuild-Win32-noext-log,   platform: Win32,  extend: 0,  logs: 1}
-          # Compile for 32-bit platform, disable AREG extensions and no logs
-          - {name: MSBuild-Win32-noext-nolog, platform: Win32,  extend: 0,  logs: 0}
-          # Compile for 32-bit platform, enabled AREG extensions and logs
-          - {name: MSBuild-x64-ext-log,       platform: x64,    extend: 1,  logs: 1}
-          # Compile for 32-bit platform, enabled AREG extensions and no logs
-          - {name: MSBuild-x64-ext-nolog,     platform: x64,    extend: 1,  logs: 0}
-          # Compile for 32-bit platform, disable AREG extensions and logs
-          - {name: MSBuild-x64-noext-log,     platform: x64,    extend: 0,  logs: 1}
-          # Compile for 32-bit platform, disable AREG extensions and no logs
-          - {name: MSBuild-x64-noext-nolog,   platform: x64,    extend: 0,  logs: 0}
+        config:
+          - {name: msbuild-win32-log,     platform: Win32,  logs: 1}
+          - {name: msbuild-win32-nolog,   platform: Win32,  logs: 0}
+          - {name: msbuild-x64-log,       platform: x64,    logs: 1}
+          - {name: msbuild-x64-nolog,     platform: x64,    logs: 0}
 
     steps:
-      - name: Checkout AREG SDK Demo project sources and dependencies
-        uses: actions/checkout@v4
-      # The checkout of submodule must be present for the MSBuild
-        with:
-          submodules: recursive
-
-      - name: Setup Java JDK to run code generator
-        uses: actions/setup-java@v4.4.0
-        with: 
-          java-version: 17
-          java-package: jre
-          distribution: temurin
+      - name: Checkout Areg SDK demo sources
+        uses: actions/checkout@v7
 
       - name: Add MSBuild to PATH
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
 
-      - name: Restore NuGet packages
+      - name: Build the demo solution
         working-directory: ${{github.workspace}}
-        run: nuget restore ${{env.SOLUTION_FILE_PATH}}
-
-      - name: Build areg-sdk solution.
-        working-directory: ${{github.workspace}}
-        # Add additional options to the MSBuild command line here (like platform or verbosity level).
-        # See https://docs.microsoft.com/visualstudio/msbuild/msbuild-command-line-reference
-        run: msbuild /m /property:Configuration=${{env.BUILD_CONFIGURATION}} /property:Platform=${{matrix.config.platform}} /property:AregExtended=${{matrix.config.extend}} /property:AregLogs=${{matrix.config.logs}} ${{env.SOLUTION_FILE_PATH}}
+        run: msbuild /m /property:Configuration=${{env.BUILD_CONFIGURATION}} /property:Platform=${{matrix.config.platform}} /property:AregLogs=${{matrix.config.logs}} ${{env.SOLUTION_FILE_PATH}}

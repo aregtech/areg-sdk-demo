@@ -2,7 +2,7 @@
 // Name        : main.cpp
 // Author      : Artak Avetyan
 // Version     :
-// Copyright   : (c) 2021-2023 Aregtech UG.All rights reserved.
+// Copyright   : (c) 2021-2026 Aregtech (Artak Avetyan).
 // Description : This project demonstrates the use of synchronization objects,
 //               including waiting for multiple synchronization objects such 
 //               as mutex and synchronization events, that differ by types 
@@ -18,8 +18,8 @@
 //               events are powerful and useful objects.
 //============================================================================
 
-#include "areg/base/GEGlobal.h"
-#include "areg/base/SynchObjects.hpp"
+#include "areg/base/areg_global.h"
+#include "areg/base/SyncPrimitives.hpp"
 
 #include <iostream>
 #include <string>
@@ -39,28 +39,30 @@
  *          URL: https://en.cppreference.com/w/cpp/thread/condition_variable.html
  *          Compare the version of STL and Areg. Both do the same.
  **/
-SynchEvent  ready(true, true);      //!< non-signaled, auto-reset event
-SynchEvent  processed(true, false); //!< non-signaled, manual-reset event
-std::string data{};                 //!< A text to output
+namespace {
+    areg::SyncEvent   ready(true, true);      //!< non-signaled, auto-reset event
+    areg::SyncEvent   processed(true, false); //!< non-signaled, manual-reset event
+    std::string data{};                 //!< A text to output
+}
 
-void workerThread()
+void worker_thread()
 {
-    Lock lock(ready);
+    areg::Lock lock(ready);
 
     // after the wait, we own the lock
     std::cout << "Worker thread is processing data\n";
     data += " after processing";
     std::cout << "Worker thread signals data processing completed\n";
-    processed.setEvent();  // manual set event
+    processed.set_signaled();  // manual set event
 }
 
 int main()
 {
     data = "Example data";
-    std::thread worker(workerThread);
+    std::thread worker(worker_thread);
 
     std::cout << "main() signals data ready for processing\n";
-    ready.setEvent();   // signal the worker thread
+    ready.set_signaled();   // signal the worker thread
 
     processed.lock();   // wait for worker thread to signal
     std::cout << "Back in main(), data = " << data << '\n';

@@ -1,57 +1,58 @@
 @echo off
-cls
+
+:: Generates the code of the demo service interface and state machine documents.
+:: The first argument is the generate root, '<demo>\product\generate' when not given.
+:: The second argument is the Areg SDK root, '<demo>\thirdparty\areg-sdk' when not given.
 
 set DEMO_SOURCES=%~dp0
 
-:: set the DEMO_ROOT directory here
-set DEMO_ROOT=%DEMO_SOURCES%..
-set AREG_ROOT=%DEMO_ROOT%\thirdparty\areg-sdk\
+for %%i in ("%DEMO_SOURCES%..") do set DEMO_ROOT=%%~fi
+set AREG_SDK_ROOT=%DEMO_ROOT%\thirdparty\areg-sdk
+if not "%~2"=="" set "AREG_SDK_ROOT=%~f2"
 set DEMO_PRODUCT=%DEMO_ROOT%\product\generate
+if not "%~1"=="" set "DEMO_PRODUCT=%~f1"
+set AREG_CODEGEN=%AREG_SDK_ROOT%\tools\codegen.jar
+set DEMO_DOCLIST=%DEMO_PRODUCT%\demo_documents.lst
 
-@echo "Generating service interface files of the AREG SDK demo projects"
+:: '--root'   the project root, imports are resolved against it.
+:: '--target' the generate root, each document gets the folder its own path names under it.
+:: '--docs'   a file listing the documents, one path per line, all generated in one run.
 
-:: Generate codes for demo 01_minimalrpc
-@echo "Generating service interface files of 01_minimalrpc demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\01_minimalrpc\services\HelloService.siml --target=demo\01_minimalrpc\services
+if not exist "%AREG_CODEGEN%" (
+    @echo The code generator '%AREG_CODEGEN%' is missing. Build the 'areg-sdk' project first to fetch areg-sdk.
+    exit /b 1
+)
 
-:: Generate codes for demo 01_minimalrpc
-@echo "Generating service interface files of 02_minimalipc demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\02_minimalipc\services\HelloService.siml --target=demo\02_minimalipc\services
+@echo Generating service interface files of the Areg SDK demo projects
 
-:: Generate codes for demo 01_minimalrpc
-@echo "Generating service interface files of 03_helloservice demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\03_helloservice\services\HelloService.siml --target=demo\03_helloservice\services
+if not exist "%DEMO_PRODUCT%" mkdir "%DEMO_PRODUCT%"
+if exist "%DEMO_DOCLIST%" del /q "%DEMO_DOCLIST%"
 
-:: Generate codes for demo 10_locsvc
-@echo "Generating service interface files of 10_locsvc demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\13_locsvc\services\HelloWorld.siml --target=demo\13_locsvc\services
+:: The documents to generate. Add a demo document here to include it.
+for %%d in (
+    01_minimalrpc\services\HelloService.siml
+    02_minimalipc\services\HelloService.siml
+    03_helloservice\services\HelloService.siml
+    13_locsvc\services\HelloWorld.siml
+    15_pubsvc\services\HelloWorld.siml
+    19_pubfsm\services\PowerManager.siml
+    19_pubfsm\services\TrafficController.siml
+    19_pubfsm\services\TrafficLight.fsml
+    20_winchat\services\CentralMessager.siml
+    20_winchat\services\ConnectionManager.siml
+    20_winchat\services\DirectConnection.siml
+    20_winchat\services\DirectMessager.siml
+    22_pubwatchdog\services\HelloWatchdog.siml
+    24_pubunblock\services\HelloUnblock.siml
+    26_pubsubmix\services\PubSubMix.siml
+) do >>"%DEMO_DOCLIST%" echo %DEMO_SOURCES%%%d
 
-:: Generate codes for demo 12_pubsvc
-@echo "Generating service interface files of 12_pubsvc demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\15_pubsvc\services\HelloWorld.siml --target=demo\15_pubsvc\services
+call java -jar "%AREG_CODEGEN%" --root="%DEMO_ROOT%" --docs="%DEMO_DOCLIST%" --target="%DEMO_PRODUCT%"
 
-:: Generate codes for demo 16_pubfsm
-@echo "Generating service interface files of 16_pubfsm demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\19_pubfsm\services\PowerManager.siml --target=demo\19_pubfsm\services
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\19_pubfsm\services\TrafficController.siml --target=demo\19_pubfsm\services
-
-:: Generate codes for demo 17_winchat
-@echo "Generating service interface files of 17_winchat demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\20_winchat\services\CentralMessager.siml --target=demo\20_winchat\services
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\20_winchat\services\ConnectionManager.siml --target=demo\20_winchat\services
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\20_winchat\services\DirectMessager.siml --target=demo\20_winchat\services
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\20_winchat\services\DirectConnection.siml --target=demo\20_winchat\services
-
-:: Generate codes for demo 19_pubwatchdog
-@echo "Generating service interface files of 19_pubwatchdog demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\22_pubwatchdog\services\HelloWatchdog.siml --target=demo\22_pubwatchdog\services
-
-:: Generate codes for demo 21_pubunblock
-@echo "Generating service interface files of 21_pubunblock demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\24_pubunblock\services\HelloUnblock.siml --target=demo\24_pubunblock\services
-
-:: Generate codes for demo 23_pubsubmix
-@echo "Generating service interface files of 23_pubsubmix demo"
-call java -jar %AREG_ROOT%/tools/codegen.jar --root=%DEMO_PRODUCT% --doc=%DEMO_SOURCES%\26_pubsubmix\services\PubSubMix.siml --target=demo\26_pubsubmix\services
+:: A refused document reaches the compiler as a missing header. Stop here instead.
+if errorlevel 1 (
+    @echo Failed to generate the service interface files, the build cannot continue.
+    exit /b 1
+)
 
 @echo Completed to generate files...

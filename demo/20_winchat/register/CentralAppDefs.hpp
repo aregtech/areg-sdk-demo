@@ -1,18 +1,18 @@
 #pragma once
 
 /************************************************************************
- * \file            register/NECentralApp.hpp
+ * \file            register/CentralAppDefs.hpp
  * \brief           Configurations, settings, etc..
  ************************************************************************/
 
-#include "areg/base/GEGlobal.h"
-#include "areg/logging/GELog.h"
+#include "areg/base/areg_global.h"
+#include "areg/logging/areg_log.h"
 
-namespace NECentralApp
+namespace CentralAppDefs
 {
     const char * const  THREAD_CENTRAL      = "ThreadCentral";
 
-    enum class eWndCommands : unsigned int
+    enum class WindowCommand : uint32_t
     {
           CmdFirst
         , CmdServiceConnection

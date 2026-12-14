@@ -1,8 +1,8 @@
 /************************************************************************
  * \file        common/src/PubSubMixed.cpp
- * \ingroup     AREG SDK, Automated Real-time Event Grid Software Development Kit examples
+ * \ingroup     Areg SDK, Automated Real-time Event Grid Software Development Kit examples
  * \author      Artak Avetyan
- * \brief       Collection of AREG SDK examples.
+ * \brief       Collection of Areg SDK examples.
  *              Mixed Publisher and Subscriber component.
  ************************************************************************/
  /************************************************************************
@@ -10,25 +10,30 @@
   ************************************************************************/
 #include "common/src/PubSubMixed.hpp"
 
-#include "areg/component/NERegistry.hpp"
+#include "areg/component/Model.hpp"
 
-PubSubMixed::PubSubMixed(const NERegistry::ComponentEntry & entry, ComponentThread & owner)
-    : Component (entry, owner)
+PubSubMixed::PubSubMixed(const areg::ComponentEntry & entry, areg::ComponentThread & owner)
+    : areg::Component (entry, owner)
 
-    , mPubSubMixedPublisher (static_cast<Component &>(*this))
-    , mControllerSubscriber (entry.mDependencyServices[0], static_cast<Component &>(*this), std::any_cast<int>(entry.getComponentData()) * 2 + 0)
-    , mMixedSubscriber      (entry.mDependencyServices[1], static_cast<Component &>(*this), std::any_cast<int>(entry.getComponentData()) * 2 + 1)
+    , mPubSubMixedPublisher (static_cast<areg::Component &>(self()))
+    , mControllerSubscriber (entry.mDependencyServices[0], static_cast<areg::Component &>(self()), std::any_cast<int32_t>(entry.data()) * 2 + 0)
+    , mMixedSubscriber      (entry.mDependencyServices[1], static_cast<areg::Component &>(self()), std::any_cast<int32_t>(entry.data()) * 2 + 1)
 {
 }
 
-void PubSubMixed::startupComponent(ComponentThread & comThread)
+void PubSubMixed::startup_component(areg::ComponentThread & comThread)
 {
-    Component::startupComponent(comThread);
+    areg::Component::startup_component(comThread);
     mPubSubMixedPublisher.start();
 }
 
-void PubSubMixed::shutdownComponent(ComponentThread & comThread)
+void PubSubMixed::shutdown_component(areg::ComponentThread & comThread)
 {
     mPubSubMixedPublisher.stop();
-    Component::shutdownComponent(comThread);
+    areg::Component::shutdown_component(comThread);
+}
+
+inline PubSubMixed & PubSubMixed::self()
+{
+    return (*this);
 }

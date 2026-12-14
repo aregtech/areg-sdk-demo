@@ -1,41 +1,36 @@
 /************************************************************************
- * \file            register/services/ConnectionManager.hpp
+ * \file            register/services/ConnectionController.hpp
  * \brief           The connection manager server component implementation
  ************************************************************************/
 #pragma once
 
-#include "areg/base/GEGlobal.h"
+#include "areg/base/areg_global.h"
 #include "areg/component/Component.hpp"
-#include "areg/base/NEMemory.hpp"
-#include "demo/20_winchat/services/ConnectionManagerStub.hpp"
-#include "demo/20_winchat/services/CentralMessagerStub.hpp"
+#include "areg/base/MemoryDefs.hpp"
+#include "demo/20_winchat/services/ConnectionManagerProviderBase.hpp"
+#include "demo/20_winchat/services/CentralMessagerProviderBase.hpp"
 
-class ComponentThread;
+namespace areg {
+    class ComponentThread;
+}
 
 //////////////////////////////////////////////////////////////////////////
-// ConnectionManager class implementation
+// ConnectionController class implementation
 //////////////////////////////////////////////////////////////////////////
 /**
  * \brief   Connection manager, server component implementation
  *          to register all client applications connections.
  **/
-class ConnectionManager : public    Component
-                        , public    ConnectionManagerStub
-                        , public    CentralMessagerStub
+class ConnectionController final : public areg::Component
+                                 , public ConnectionManagerProviderBase
+                                 , public CentralMessagerProviderBase
 {
-//////////////////////////////////////////////////////////////////////////
-// Create and delete component
-//////////////////////////////////////////////////////////////////////////
 public:
-
-    static ConnectionManager * getService( void );
-
-public:
-    ConnectionManager( const NERegistry::ComponentEntry & entry, ComponentThread & ownerThread );
-    virtual ~ConnectionManager( void );
+    ConnectionController( const areg::ComponentEntry & entry, areg::ComponentThread & ownerThread );
+    ~ConnectionController();
 
 //////////////////////////////////////////////////////////////////////////
-// ConnectionManager Interface Requests
+// ConnectionController Interface Requests
 //////////////////////////////////////////////////////////////////////////
 public:
 
@@ -46,7 +41,7 @@ public:
      * \param   dateTime    Client connection request date time in UTC
      * \see     ResponseConnect
      **/
-    virtual void requestConnect( const String & nickName, const DateTime & dateTime ) override;
+    void request_connect( const areg::String & nickName, const areg::DateTime & dateTime ) final;
 
     /**
      * \brief   Request call.
@@ -55,9 +50,9 @@ public:
      * \param   cookie          The cookie value to set
      * \param   connectCookie   The cookie to use for registration. 
      * \param   dateRegister    The connection registration time-stamp
-     * \see     responseRegisterConnection
+     * \see     response_register_connection
      **/
-    virtual void requestRegisterConnection( const String & nickName, unsigned int cookie, unsigned int connectCookie, const DateTime & dateRegister ) override;
+    void request_register_connection( const areg::String & nickName, uint32_t cookie, uint32_t connectCookie, const areg::DateTime & dateRegister ) final;
 
     /**
      * \brief   Request call.
@@ -67,7 +62,7 @@ public:
      * \param   dateTime    Disconnect request date-time
      * \see     Has no response
      **/
-    virtual void requestDisconnect( const String & nickName, unsigned int cookie, const DateTime & dateTime ) override;
+    void request_disconnect( const areg::String & nickName, uint32_t cookie, const areg::DateTime & dateTime ) final;
 
 //////////////////////////////////////////////////////////////////////////
 // CentralMessager Interface Requests
@@ -83,7 +78,7 @@ public:
      * \param   dateTime    The time-stamp create on local host of initiator
      * \note    Has no response
      **/
-    virtual void requestSendMessage( const String & nickName, unsigned int cookie, const String & newMessage, const DateTime & dateTime ) override;
+    void request_send_message( const areg::String & nickName, uint32_t cookie, const areg::String & newMessage, const areg::DateTime & dateTime ) final;
 
     /**
      * \brief   Request call.
@@ -93,7 +88,7 @@ public:
      * \param   newMessage  The message typed.
      * \note    Has no response
      **/
-    virtual void requestKeyTyping( const String & nickName, unsigned int cookie, const String & newMessage ) override;
+    void request_key_typing( const areg::String & nickName, uint32_t cookie, const areg::String & newMessage ) final;
 
 public:
 
@@ -106,32 +101,33 @@ public:
      * \brief   Search connection entry in the list. On output, if found, 
      *          the parameter 'connection' contains value of entry
      **/
-    bool FindConnection( const String & nickName, NEConnectionManager::sConnection & connection );
+    bool FindConnection( const areg::String & nickName, ConnectionManager::ConnectionRecord & connection );
 
     /**
      * \brief   Returns true if name is reserved by system.
      **/
-    bool IsReservedNickname( const String & nickName ) const;
+    bool IsReservedNickname( const areg::String & nickName ) const;
+
+    static ConnectionController* getConnectionService();
 
 protected:
 /************************************************************************/
-// StubBase overrides. Triggered by Component on startup.
+// ProviderBase overrides. Triggered by Component on startup.
 /************************************************************************/
 
     /**
      * \brief   This function is triggered by Component when starts up.
      *          Overwrite this method and set appropriate request and
      *          attribute update notification event listeners here
-     * \param   holder  The holder component of service interface of Stub,
+     * \param   holder  The holder component of service interface of Provider,
      *                  which started up.
      **/
-    virtual void startupServiceInterface( Component & holder ) override;
+    void startup_service_interface( areg::Component & holder ) final;
 
 //////////////////////////////////////////////////////////////////////////
 // Member variables
 //////////////////////////////////////////////////////////////////////////
 private:
-    static ConnectionManager *    sService;
     HWND        mWnd;
     uint32_t    mCookies;
 
@@ -139,26 +135,26 @@ private:
 // Hidden methods
 //////////////////////////////////////////////////////////////////////////
 private:
-    inline ConnectionManager & self( void );
+    inline ConnectionController & self();
 
     inline bool connectionExist( uint32_t cookie ) const;
 
-    inline uint32_t getNextCookie( void );
+    inline uint32_t getNextCookie();
 
 //////////////////////////////////////////////////////////////////////////
 // Forbidden calls
 //////////////////////////////////////////////////////////////////////////
-    ConnectionManager( void );
-    ConnectionManager( const ConnectionManager & /*src*/ );
-    const ConnectionManager & operator = ( const ConnectionManager & /*src*/ );
+    ConnectionController();
+    ConnectionController( const ConnectionController & /*src*/ );
+    const ConnectionController & operator = ( const ConnectionController & /*src*/ );
 };
 
 //////////////////////////////////////////////////////////////////////////
-// ConnectionManager inline methods
+// ConnectionController inline methods
 //////////////////////////////////////////////////////////////////////////
 
-inline ConnectionManager & ConnectionManager::self( void )
+inline ConnectionController & ConnectionController::self()
 {   return (*this);     }
 
-inline void ConnectionManager::SetHwnd( HWND hWnd )
+inline void ConnectionController::SetHwnd( HWND hWnd )
 {   mWnd    = hWnd;     }

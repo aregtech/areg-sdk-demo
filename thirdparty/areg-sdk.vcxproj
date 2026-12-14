@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Clones Areg SDK into $(AregSdkRoot) if it is missing, then builds its framework projects. -->
+  <PropertyGroup>
+    <SolutionDir Condition="'$(SolutionDir)'=='' or '$(SolutionDir)'=='*Undefined*'">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</SolutionDir>
+  </PropertyGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(AregSdkRoot)'==''">
+    <Import Project="$(SolutionDir)msvc_setup.props" />
+  </ImportGroup>
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{85AA4453-7666-4DA6-9EA2-5120A262E6B7}</ProjectGuid>
+    <ProjectName>areg-sdk</ProjectName>
+    <RootNamespace>areg-sdk</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Utility</ConfigurationType>
+    <PlatformToolset Condition="'$(PlatformToolset)'==''">$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <AregOutputRoot Condition="'$(AregOutputRoot)'==''">$(SolutionDir)product\</AregOutputRoot>
+    <AregSdkGitUrl Condition="'$(AregSdkGitUrl)'==''">https://github.com/aregtech/areg-sdk.git</AregSdkGitUrl>
+    <AregSdkGitTag Condition="'$(AregSdkGitTag)'==''">master</AregSdkGitTag>
+    <AregSdkUpdate Condition="'$(AregSdkUpdate)'==''">0</AregSdkUpdate>
+    <AregSdkCloneDir>$(AregSdkRoot.TrimEnd('\'))</AregSdkCloneDir>
+    <AregSdkBuildProps>Configuration=$(Configuration);Platform=$(Platform);SolutionDir=$(SolutionDir);AregConfigDir=$(AregSdkRoot)conf\msvc\</AregSdkBuildProps>
+    <OutDir>$(AregOutputRoot)build\areg-sdk\$(Configuration)-$(Platform)\</OutDir>
+    <IntDir>$(OutDir)</IntDir>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+  <!-- The framework projects, in build order: a project of a group depends only on the groups before it. -->
+  <ItemGroup>
+    <AregSdkGroup1 Include="$(AregSdkRoot)framework\areg.vcxproj" />
+    <AregSdkGroup1 Include="$(AregSdkRoot)framework\aregextend.vcxproj" />
+    <AregSdkGroup1 Include="$(AregSdkRoot)thirdparty\sqlite3.vcxproj" />
+    <AregSdkGroup2 Include="$(AregSdkRoot)framework\areglogger.vcxproj" />
+    <AregSdkGroup2 Include="$(AregSdkRoot)framework\logcollector.vcxproj" />
+    <AregSdkGroup2 Include="$(AregSdkRoot)framework\mtrouter.vcxproj" />
+    <AregSdkGroup3 Include="$(AregSdkRoot)framework\logobserver.vcxproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\msvc_setup.props" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+
+  <Target Name="AregSdkFetch" Condition="!Exists('$(AregSdkRoot)framework\areg.vcxproj')">
+    <Message Importance="high" Text="Cloning Areg SDK '$(AregSdkGitTag)' from '$(AregSdkGitUrl)' into '$(AregSdkCloneDir)'" />
+    <Exec Command="git clone --depth 1 --branch &quot;$(AregSdkGitTag)&quot; &quot;$(AregSdkGitUrl)&quot; &quot;$(AregSdkCloneDir)&quot;" IgnoreStandardErrorWarningFormat="true" />
+  </Target>
+
+  <Target Name="AregSdkPull" Condition="'$(AregSdkUpdate)'=='1' and Exists('$(AregSdkRoot)framework\areg.vcxproj')">
+    <Message Importance="high" Text="Updating Areg SDK in '$(AregSdkCloneDir)' to the latest '$(AregSdkGitTag)'" />
+    <Exec Command="git -C &quot;$(AregSdkCloneDir)&quot; pull --ff-only origin &quot;$(AregSdkGitTag)&quot;" IgnoreStandardErrorWarningFormat="true" />
+  </Target>
+
+  <Target Name="AregSdkBuild" AfterTargets="Build" DependsOnTargets="AregSdkFetch;AregSdkPull">
+    <MSBuild Projects="@(AregSdkGroup1)" Targets="Build" Properties="$(AregSdkBuildProps)" BuildInParallel="true" />
+    <MSBuild Projects="@(AregSdkGroup2)" Targets="Build" Properties="$(AregSdkBuildProps)" BuildInParallel="true" />
+    <MSBuild Projects="@(AregSdkGroup3)" Targets="Build" Properties="$(AregSdkBuildProps)" BuildInParallel="true" />
+  </Target>
+
+  <Target Name="AregSdkClean" AfterTargets="Clean" Condition="Exists('$(AregSdkRoot)framework\areg.vcxproj')">
+    <MSBuild Projects="@(AregSdkGroup1);@(AregSdkGroup2);@(AregSdkGroup3)" Targets="Clean" Properties="$(AregSdkBuildProps)" BuildInParallel="true" />
+  </Target>
+</Project>

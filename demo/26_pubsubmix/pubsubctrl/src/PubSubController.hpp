@@ -2,17 +2,18 @@
 
 /************************************************************************
  * \file        pubsubctrl/src/PubSubController.hpp
- * \ingroup     AREG SDK, Automated Real-time Event Grid Software Development Kit examples
+ * \ingroup     Areg SDK, Automated Real-time Event Grid Software Development Kit examples
  * \author      Artak Avetyan
- * \brief       Collection of AREG SDK examples.
+ * \brief       Collection of Areg SDK examples.
  *              This file is demonstration of data PubSub (Publish / Subscribe) features.
  ************************************************************************/
  /************************************************************************
   * Include files.
   ************************************************************************/
-#include "areg/base/GEGlobal.h"
-#include "areg/base/IEThreadConsumer.hpp"
+#include "areg/base/areg_global.h"
+#include "areg/base/ThreadConsumer.hpp"
 #include "areg/component/Component.hpp"
+#include "areg/component/EventTemplate.hpp"
 
 #include "areg/base/Thread.hpp"
 #include "aregextend/console/OptionParser.hpp"
@@ -20,21 +21,32 @@
 #include "common/src/Subscriber.hpp"
 
 /**
+ * \brief   The command entered on the console, passed from the console thread to the component thread.
+ **/
+struct PublisherCommand
+{
+    int32_t command{ 0 };   //!< The value of the entered option.
+};
+
+AREG_DECLARE_EVENT(PublisherCommand, PublisherCommandEvent, PublisherCommandConsumer);
+
+/**
  * \brief   This service provider is a the main Publisher that in addition outputs
  *          the information or options and waits for user input. It starts a separate
  *          thread and waits for input the command. If user inputs the command to quit,
  *          it changes the state of the service, so that all processes quit as well.
  **/
-class PubSubController  : public    Component
-                        , private   Publisher
-                        , private   IEThreadConsumer
+class PubSubController final : public    areg::Component
+                             , private   Publisher
+                             , private   areg::ThreadConsumer
+                             , private   PublisherCommandConsumer
 {
 //////////////////////////////////////////////////////////////////////////
 // The list of internal types and constants
 //////////////////////////////////////////////////////////////////////////
 private:
     //!< The commands of PubSub
-    enum class eCommands : int
+    enum class OptionFlag : int32_t
     {
           CMD_Undefined     //!< Undefined command, no command is entered
         , CMD_Error         //!< Error happened
@@ -46,18 +58,13 @@ private:
     };
 
     //!< The list of valid options
-    static const OptionParser::sOptionSetup ValidOptions[];
+    static const areg::ext::OptionParser::OptionSetup ValidOptions[];
 
 //////////////////////////////////////////////////////////////////////////
 // Constructor / destructor
 //////////////////////////////////////////////////////////////////////////
 public:
-    /**
-     * \brief   Instantiates the component object.
-     * \param   entry   The entry of registry, which describes the component.
-     * \param   owner   The component owning thread.
-     **/
-    PubSubController( const NERegistry::ComponentEntry & entry, ComponentThread & owner );
+    PubSubController( const areg::ComponentEntry & entry, areg::ComponentThread & owner );
 
 //////////////////////////////////////////////////////////////////////////
 // Overrides.
@@ -74,7 +81,7 @@ protected:
      *          initialization in this function call.
      * \param	comThread	The component thread, which triggered startup command
      **/
-    virtual void startupComponent(ComponentThread & comThread) override;
+    void startup_component(areg::ComponentThread & comThread) final;
 
     /**
      * \brief	This function is triggered by component thread when it
@@ -82,10 +89,10 @@ protected:
      *          make cleanups in this function call.
      * \param	comThread	The component thread, which triggered shutdown command.
      **/
-    virtual void shutdownComponent( ComponentThread & comThread ) override;
+    void shutdown_component( areg::ComponentThread & comThread ) final;
 
 /************************************************************************/
-// IEThreadConsumer interface overrides
+// ThreadConsumer interface overrides
 /************************************************************************/
 
     /**
@@ -93,29 +100,45 @@ protected:
      *          running and fully operable. If thread needs run in loop, the loop 
      *          should be implemented here. When consumer exits this function, 
      *          the thread will complete work. To restart thread running, 
-     *          createThread() method should be called again.
+     *          start() method should be called again.
      **/
-    virtual void onThreadRuns( void ) override;
+    void on_run() final;
+
+/************************************************************************/
+// PublisherCommandConsumer interface overrides
+/************************************************************************/
+
+    /**
+     * \brief   Triggered in the component thread to run the command entered on the console.
+     * \param   data    The command to run.
+     **/
+    void process_event( const PublisherCommand & data ) final;
 
 //////////////////////////////////////////////////////////////////////////
 // Hidden methods
 //////////////////////////////////////////////////////////////////////////
 private:
 
+    //! Passes the command to the component thread.
+    inline void send_command(OptionFlag cmd);
+
     //! Outputs message on console
-    inline void printMessage(const String & message, eCommands cmd);
+    inline void print_message(const areg::String & message, OptionFlag cmd);
+
+    //! Wrapper of the this pointer
+    inline PubSubController & self();
 
 //////////////////////////////////////////////////////////////////////////
 // Hidden member variables
 //////////////////////////////////////////////////////////////////////////
 private:
-    Subscriber  mSubscriber;        //!< A subscriber to this publisher that runs in the same thread. Made for testing purpose.
-    Thread      mConsoleThread;     //!< The thread to run console to interact with users.
+    Subscriber   mSubscriber;       //!< A subscriber to this publisher that runs in the same thread. Made for testing purpose.
+    areg::Thread mConsoleThread;    //!< The thread to run console to interact with users.
 
 //////////////////////////////////////////////////////////////////////////
 // Forbidden calls
 //////////////////////////////////////////////////////////////////////////
 private:
-    PubSubController(void) = delete;
-    DECLARE_NOCOPY_NOMOVE(PubSubController);
+    PubSubController() = delete;
+    AREG_NOCOPY_NOMOVE(PubSubController);
 };

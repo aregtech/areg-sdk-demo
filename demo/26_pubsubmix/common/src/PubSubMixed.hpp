@@ -3,15 +3,15 @@
 
 /************************************************************************
  * \file        common/src/PubSubMixed.hpp
- * \ingroup     AREG SDK, Automated Real-time Event Grid Software Development Kit examples
+ * \ingroup     Areg SDK, Automated Real-time Event Grid Software Development Kit examples
  * \author      Artak Avetyan
- * \brief       Collection of AREG SDK examples.
+ * \brief       Collection of Areg SDK examples.
  *              Mixed Publisher and Subscriber component.
  ************************************************************************/
  /************************************************************************
   * Include files.
   ************************************************************************/
-#include "areg/base/GEGlobal.h"
+#include "areg/base/areg_global.h"
 
 #include "areg/component/Component.hpp"
 #include "common/src/Publisher.hpp"
@@ -24,18 +24,13 @@
  *          application exit to complete the job and exit the process.
  *          In this example, this component is instantiated twice and run in 2 different threads.
  **/
-class PubSubMixed   : public Component
+class PubSubMixed final  : public areg::Component
 {
 //////////////////////////////////////////////////////////////////////////
-// Hidden constructor / destructor
+// Constructor / Destructor
 //////////////////////////////////////////////////////////////////////////
 public:
-    /**
-     * \brief   Instantiates the component object.
-     * \param   entry   The entry of registry, which describes the component.
-     * \param   owner   The component owning thread.
-     **/
-    PubSubMixed(const NERegistry::ComponentEntry & entry, ComponentThread & owner);
+    PubSubMixed(const areg::ComponentEntry & entry, areg::ComponentThread & owner);
 
 //////////////////////////////////////////////////////////////////////////
 // Overrides
@@ -50,7 +45,7 @@ protected:
      *          Here it starts the timers to change the values.
      * \param	comThread	The component thread, which triggered startup command
      **/
-    virtual void startupComponent(ComponentThread & comThread) override;
+    void startup_component(areg::ComponentThread & comThread) final;
 
     /**
      * \brief	This function is triggered by component thread when it
@@ -58,7 +53,13 @@ protected:
      *          Here it stops the timers.
      * \param	comThread	The component thread, which triggered shutdown command.
      **/
-    virtual void shutdownComponent(ComponentThread & comThread) override;
+    void shutdown_component(areg::ComponentThread & comThread) final;
+
+//////////////////////////////////////////////////////////////////////////
+// Hidden methods.
+//////////////////////////////////////////////////////////////////////////
+private:
+    inline PubSubMixed & self();
 
 //////////////////////////////////////////////////////////////////////////
 // Hidden member variables.

@@ -10,7 +10,7 @@
 // All rights reserved.
 
 // DistrbutedApp.cpp : Defines the class behaviors for the application.
-// Copyright   : (c) 2021-2023 Aregtech UG.All rights reserved.
+// Copyright   : (c) 2021-2026 Aregtech (Artak Avetyan).
 //
 
 #include "chatter/res/stdafx.h"
@@ -78,7 +78,7 @@ BOOL DistrbutedApp::InitInstance()
     SetRegistryKey(_T("Local AppWizard-Generated Applications"));
 
     // Don't start connection with the router, this will be started on UI
-    Application::initApplication(true, true, false, true, false, nullptr);
+    areg::Application::setup(true, true, false, true, false, nullptr);
 
     do
     {
@@ -114,8 +114,8 @@ BOOL DistrbutedApp::InitInstance()
     return FALSE;
 }
 
-int DistrbutedApp::ExitInstance( )
+int32_t DistrbutedApp::ExitInstance( )
 {
-    Application::releaseApplication( );
+    areg::Application::release( );
     return CWinApp::ExitInstance( );
 }

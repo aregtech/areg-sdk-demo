@@ -1,12 +1,12 @@
 #pragma once
 
 /************************************************************************
- * \file            generated/src/NECommon.hpp
+ * \file            generated/src/WatchdogDefs.hpp
  * \ingroup         15_pubsvc
  * \brief           Namespace contains common constants.
  ************************************************************************/
 
-namespace NECommon
+namespace watchdog
 {
     constexpr char  ServiceRoleName[]   { "ServiceWatchdog" };
 }
